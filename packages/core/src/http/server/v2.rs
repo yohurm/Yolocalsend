@@ -11,17 +11,24 @@ use crate::http::server::common::query::parse_query;
 use crate::http::server::common::response::{empty_body, BoxedBody, JsonResponse};
 use crate::http::server::common::save::{FileTimestamps, FileUploadTarget, SaveResult};
 use crate::http::server::common::session::{
-    FileStatusV2, PendingSessionV2, SessionFileV2, SessionStateV2, UploadSessionV2,
+    FileStatusV2, PendingSessionV2, SessionFileV2, SessionOrigin, SessionStateV2, UploadSessionV2,
 };
+use crate::http::server::nearby_ingress::RequestContext;
 use crate::http::server::PeerIp;
 use crate::http::server::{common, AppState, RequestClientInfo, V2State};
 use crate::model::discovery::PROTOCOL_VERSION_V2;
 use crate::model::transfer::FileDto;
+use crate::nearby::admission::ServerIngress;
+use crate::nearby::lease::LeaseId;
 use crate::util::filename;
-use hyper::body::Incoming;
+use bytes::Bytes;
+use http_body_util::BodyExt;
+use hyper::body::{Body, Frame, Incoming};
 use hyper::{Request, Response, StatusCode};
 use std::collections::{HashMap, HashSet};
+use std::pin::Pin;
 use std::sync::Arc;
+use std::task::{Context, Poll};
 use tokio::sync::oneshot;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
@@ -55,6 +62,11 @@ pub enum ServerEventV2 {
 
         /// The IP address of the sender.
         ip: PeerIp,
+
+        /// Trusted ingress classification. LAN sessions carry
+        /// [`ServerIngress::Lan`]; nearby sessions carry attempt, path epoch,
+        /// verified peer certificate fingerprint and local lease id.
+        ingress: ServerIngress,
 
         /// The device information of the sender.
         ///
@@ -129,6 +141,9 @@ pub enum ServerEventV2 {
     CancelReceived {
         /// The IP address of the remote device requesting the cancellation.
         ip: PeerIp,
+
+        /// Trusted ingress classification of the cancellation request.
+        ingress: ServerIngress,
 
         /// The session ID as known by the remote device.
         session_id: String,
@@ -243,9 +258,12 @@ pub(crate) async fn prepare_upload(
     req: Request<Incoming>,
     state: AppState,
     client_info: RequestClientInfo,
+    ctx: RequestContext,
 ) -> Result<Response<BoxedBody>, AppError> {
     let v2 = require_v2(&state)?;
     let query = parse_query(req.uri().query());
+    let origin = ctx.origin.clone();
+    let ingress = ctx.ingress;
 
     check_pin(
         v2.pin.as_deref(),
@@ -285,6 +303,24 @@ pub(crate) async fn prepare_upload(
         ));
     }
 
+    // A temporary nearby entrance must authenticate as the certificate
+    // fingerprint recorded in the bound link. Anonymous TLS clients (allowed
+    // for LAN web receive) are never accepted here.
+    if let SessionOrigin::Nearby {
+        peer_fingerprint, ..
+    } = &origin
+    {
+        let matches_bound_identity = sender_fingerprint
+            .as_deref()
+            .is_some_and(|fingerprint| fingerprint.eq_ignore_ascii_case(peer_fingerprint));
+        if !matches_bound_identity {
+            return Err(AppError::Message(
+                StatusCode::FORBIDDEN,
+                "Fingerprint does not match the client certificate".to_string(),
+            ));
+        }
+    }
+
     let session_id = Uuid::new_v4().to_string();
     let cancelled = CancellationToken::new();
 
@@ -299,7 +335,7 @@ pub(crate) async fn prepare_upload(
         }
         *slot = Some(SessionStateV2::Pending(PendingSessionV2 {
             session_id: session_id.clone(),
-            sender_ip: client_info.ip,
+            sender_origin: origin.clone(),
             cancel: cancelled.clone(),
         }));
     }
@@ -311,6 +347,7 @@ pub(crate) async fn prepare_upload(
     let event = ServerEventV2::PrepareUpload {
         session_id: session_id.clone(),
         ip: client_info.ip,
+        ingress,
         info: payload.info,
         sender_fingerprint,
         files: payload.files.clone(),
@@ -378,8 +415,9 @@ pub(crate) async fn prepare_upload(
         let mut slot = v2.session.lock().await;
         *slot = Some(SessionStateV2::Active(UploadSessionV2 {
             session_id: session_id.clone(),
-            sender_ip: client_info.ip,
+            sender_origin: origin,
             files,
+            cancel: cancelled.clone(),
         }));
     }
     pending_guard.disarm();
@@ -399,7 +437,8 @@ pub(crate) async fn prepare_upload(
 pub(crate) async fn upload(
     req: Request<Incoming>,
     state: AppState,
-    client_info: RequestClientInfo,
+    _client_info: RequestClientInfo,
+    ctx: RequestContext,
 ) -> Result<Response<BoxedBody>, AppError> {
     let v2 = require_v2(&state)?;
     let query = parse_query(req.uri().query());
@@ -416,12 +455,12 @@ pub(crate) async fn upload(
     };
 
     // Validate the request and mark the file as in progress.
-    let file_dto = {
+    let (file_dto, upload_cancel) = {
         let mut slot = v2.session.lock().await;
         let Some(SessionStateV2::Active(session)) = slot.as_mut() else {
             return Err(invalid_token_error());
         };
-        if session.session_id != *session_id || session.sender_ip != client_info.ip {
+        if session.session_id != *session_id || !session.sender_origin.matches(&ctx.origin) {
             return Err(invalid_token_error());
         }
         let Some(file) = session.files.get_mut(file_id) else {
@@ -432,7 +471,7 @@ pub(crate) async fn upload(
         }
         file.status = FileStatusV2::InProgress;
         file.attempts = file.attempts.saturating_add(1);
-        file.dto.clone()
+        (file.dto.clone(), session.cancel.clone())
     };
 
     // Marks the file as failed if this request is aborted mid-transfer.
@@ -459,40 +498,66 @@ pub(crate) async fn upload(
         target_tx,
     };
     if v2.event_tx.send(event).await.is_err() {
-        upload_guard.finish(SaveResult::Failed).await;
-        return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
+        return respond_after_finalize(
+            &v2,
+            session_id,
+            file_id,
+            &mut upload_guard,
+            SaveResult::Failed,
+            AppError::Status(StatusCode::INTERNAL_SERVER_ERROR).to_response(),
+        )
+        .await;
     }
 
     let Ok(target) = target_rx.await else {
-        upload_guard.finish(SaveResult::Failed).await;
-        return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
+        return respond_after_finalize(
+            &v2,
+            session_id,
+            file_id,
+            &mut upload_guard,
+            SaveResult::Failed,
+            AppError::Status(StatusCode::INTERNAL_SERVER_ERROR).to_response(),
+        )
+        .await;
     };
 
-    let result = common::save::save_req_to_target(
-        req,
-        target,
-        file_size,
-        expected_sha256.as_deref(),
-        timestamps,
-    )
-    .await;
+    let result = tokio::select! {
+        biased;
+        _ = upload_cancel.cancelled() => SaveResult::Failed,
+        result = common::save::save_req_to_target(
+            req,
+            target,
+            file_size,
+            expected_sha256.as_deref(),
+            timestamps,
+        ) => result,
+    };
 
-    upload_guard.finish(result).await;
-
-    match result {
-        SaveResult::Success => Ok(Response::new(empty_body())),
-        SaveResult::Failed => Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR)),
-        SaveResult::HashMismatch => Err(AppError::Message(
+    let response = match result {
+        SaveResult::Success => Response::new(empty_body()),
+        SaveResult::Failed => AppError::Status(StatusCode::INTERNAL_SERVER_ERROR).to_response(),
+        SaveResult::HashMismatch => AppError::Message(
             StatusCode::UNPROCESSABLE_ENTITY,
             "Checksum mismatch".to_string(),
-        )),
-    }
+        )
+        .to_response(),
+    };
+    respond_after_finalize(
+        &v2,
+        session_id,
+        file_id,
+        &mut upload_guard,
+        result,
+        response,
+    )
+    .await
 }
 
 pub(crate) async fn cancel(
     req: Request<Incoming>,
     state: AppState,
     client_info: RequestClientInfo,
+    ctx: RequestContext,
 ) -> Result<Response<BoxedBody>, AppError> {
     let v2 = require_v2(&state)?;
     let query = parse_query(req.uri().query());
@@ -505,7 +570,7 @@ pub(crate) async fn cancel(
         let slot = v2.session.lock().await;
         match slot.as_ref() {
             Some(SessionStateV2::Pending(pending))
-                if pending.sender_ip == client_info.ip
+                if pending.sender_origin.matches(&ctx.origin)
                     && session_id.is_none_or(|id| *id == pending.session_id) =>
             {
                 tracing::info!(
@@ -530,7 +595,8 @@ pub(crate) async fn cancel(
             let mut slot = v2.session.lock().await;
             match slot.as_ref() {
                 Some(SessionStateV2::Active(session))
-                    if session.session_id == *session_id && session.sender_ip == client_info.ip =>
+                    if session.session_id == *session_id
+                        && session.sender_origin.matches(&ctx.origin) =>
                 {
                     *slot = None;
                     true
@@ -555,6 +621,7 @@ pub(crate) async fn cancel(
                 .event_tx
                 .send(ServerEventV2::CancelReceived {
                     ip: client_info.ip,
+                    ingress: ctx.ingress.clone(),
                     session_id: session_id.clone(),
                 })
                 .await;
@@ -562,6 +629,58 @@ pub(crate) async fn cancel(
     }
 
     Ok(Response::new(empty_body()))
+}
+
+/// Cancels the v2 upload session bound to a nearby `lease_id` when that lease
+/// ends (released, set closing, invalidated or expired). A pending
+/// prepare-upload is cancelled through its existing token and emits
+/// `PrepareUploadAborted`; an active session is removed, its in-flight upload
+/// is cancelled and exactly one `SessionEnd { Cancelled }` is emitted.
+pub(crate) async fn cancel_sessions_for_lease(v2: &V2State, lease_id: LeaseId) {
+    let ended_session = {
+        let mut slot = v2.session.lock().await;
+        match slot.as_ref() {
+            Some(SessionStateV2::Pending(pending))
+                if origin_matches_lease(&pending.sender_origin, lease_id) =>
+            {
+                tracing::info!(
+                    "Pending nearby upload session cancelled by lease end: {}",
+                    pending.session_id
+                );
+                pending.cancel.cancel();
+                return;
+            }
+            Some(SessionStateV2::Active(session))
+                if origin_matches_lease(&session.sender_origin, lease_id) =>
+            {
+                let session_id = session.session_id.clone();
+                session.cancel.cancel();
+                *slot = None;
+                Some(session_id)
+            }
+            _ => None,
+        }
+    };
+    if let Some(session_id) = ended_session {
+        tracing::info!("Nearby upload session cancelled by lease end: {}", session_id);
+        let _ = v2
+            .event_tx
+            .send(ServerEventV2::SessionEnd {
+                session_id,
+                reason: SessionEndReasonV2::Cancelled,
+            })
+            .await;
+    }
+}
+
+fn origin_matches_lease(origin: &SessionOrigin, lease_id: LeaseId) -> bool {
+    matches!(
+        origin,
+        SessionOrigin::Nearby {
+            lease_id: origin_lease,
+            ..
+        } if *origin_lease == lease_id
+    )
 }
 
 fn require_v2(state: &AppState) -> Result<Arc<V2State>, AppError> {
@@ -657,9 +776,8 @@ impl UploadGuard {
         }
     }
 
-    async fn finish(&mut self, result: SaveResult) {
+    fn disarm(&mut self) {
         self.armed = false;
-        finalize_file(&self.v2, &self.session_id, &self.file_id, result).await;
     }
 }
 
@@ -682,40 +800,54 @@ impl Drop for UploadGuard {
 /// Senders must not retry more often than this (see the upload isolate).
 const MAX_UPLOAD_ATTEMPTS: u8 = 3;
 
-/// Sets the final status of a file and ends the session once all files are done.
+/// Sets the final status of a file without ending the session.
 ///
 /// A checksum mismatch resets the file to [FileStatusV2::Pending] (as long as
 /// [MAX_UPLOAD_ATTEMPTS] is not exhausted) so the sender can retry the upload
-/// with the same token; the session stays active in that case.
-async fn finalize_file(v2: &V2State, session_id: &str, file_id: &str, result: SaveResult) {
+/// with the same token; the session stays active in that case. Returns whether
+/// every file in the session is now in a final state.
+async fn mark_file_status(
+    v2: &V2State,
+    session_id: &str,
+    file_id: &str,
+    result: SaveResult,
+) -> bool {
+    let mut slot = v2.session.lock().await;
+    let Some(SessionStateV2::Active(session)) = slot.as_mut() else {
+        return false;
+    };
+    if session.session_id != session_id {
+        return false;
+    }
+    if let Some(file) = session.files.get_mut(file_id) {
+        if file.status == FileStatusV2::InProgress {
+            file.status = match result {
+                SaveResult::Success => FileStatusV2::Finished,
+                SaveResult::HashMismatch if file.attempts < MAX_UPLOAD_ATTEMPTS => {
+                    FileStatusV2::Pending
+                }
+                SaveResult::Failed | SaveResult::HashMismatch => FileStatusV2::Failed,
+            };
+        }
+    }
+    session.is_complete()
+}
+
+/// Re-checks that the session is still active and complete, clears the slot
+/// and emits the single finished `SessionEnd` event.
+async fn finish_completed_session(v2: &V2State, session_id: &str) {
     let session_ended = {
         let mut slot = v2.session.lock().await;
-        let Some(SessionStateV2::Active(session)) = slot.as_mut() else {
-            return;
-        };
-        if session.session_id != session_id {
-            return;
-        }
-        if let Some(file) = session.files.get_mut(file_id) {
-            if file.status == FileStatusV2::InProgress {
-                file.status = match result {
-                    SaveResult::Success => FileStatusV2::Finished,
-                    SaveResult::HashMismatch if file.attempts < MAX_UPLOAD_ATTEMPTS => {
-                        FileStatusV2::Pending
-                    }
-                    SaveResult::Failed | SaveResult::HashMismatch => FileStatusV2::Failed,
-                };
-            }
-        }
-        match session.is_complete() {
-            true => {
+        match slot.as_ref() {
+            Some(SessionStateV2::Active(session))
+                if session.session_id == session_id && session.is_complete() =>
+            {
                 *slot = None;
                 true
             }
-            false => false,
+            _ => false,
         }
     };
-
     if session_ended {
         tracing::info!("Upload session finished: {session_id}");
         let _ = v2
@@ -725,5 +857,317 @@ async fn finalize_file(v2: &V2State, session_id: &str, file_id: &str, result: Sa
                 reason: SessionEndReasonV2::Finished,
             })
             .await;
+    }
+}
+
+/// Sets the final status of a file and ends the session immediately. Only
+/// used when no HTTP response can be written (the request future was dropped
+/// or the connection was lost).
+async fn finalize_file(v2: &Arc<V2State>, session_id: &str, file_id: &str, result: SaveResult) {
+    let complete = mark_file_status(v2, session_id, file_id, result).await;
+    if complete {
+        finish_completed_session(v2, session_id).await;
+    }
+}
+
+/// Triggered once when the HTTP response body carrying it is finished
+/// (EOF/error) or dropped by hyper. Clearing the session slot and emitting
+/// `SessionEnd` only after the response was handed off prevents the
+/// application from tearing down a nearby link before the last upload
+/// response reaches the sender.
+struct SessionCompletion {
+    v2: Arc<V2State>,
+    session_id: String,
+    fired: bool,
+}
+
+impl SessionCompletion {
+    fn new(v2: Arc<V2State>, session_id: String) -> Self {
+        Self {
+            v2,
+            session_id,
+            fired: false,
+        }
+    }
+
+    fn trigger(&mut self) {
+        if self.fired {
+            return;
+        }
+        self.fired = true;
+        let v2 = self.v2.clone();
+        let session_id = std::mem::take(&mut self.session_id);
+        tokio::spawn(async move {
+            finish_completed_session(&v2, &session_id).await;
+        });
+    }
+}
+
+struct CompletionBody {
+    inner: BoxedBody,
+    completion: Option<SessionCompletion>,
+}
+
+impl Body for CompletionBody {
+    type Data = Bytes;
+    type Error = std::io::Error;
+
+    fn poll_frame(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Result<Frame<Self::Data>, Self::Error>>> {
+        let poll = Pin::new(&mut self.inner).poll_frame(cx);
+        if matches!(poll, Poll::Ready(None) | Poll::Ready(Some(Err(_)))) {
+            if let Some(mut completion) = self.completion.take() {
+                completion.trigger();
+            }
+        }
+        poll
+    }
+
+    fn is_end_stream(&self) -> bool {
+        self.completion.is_none() && self.inner.is_end_stream()
+    }
+
+    fn size_hint(&self) -> hyper::body::SizeHint {
+        self.inner.size_hint()
+    }
+}
+
+impl Drop for CompletionBody {
+    fn drop(&mut self) {
+        if let Some(mut completion) = self.completion.take() {
+            completion.trigger();
+        }
+    }
+}
+
+fn attach_session_completion(
+    response: Response<BoxedBody>,
+    completion: Option<SessionCompletion>,
+) -> Response<BoxedBody> {
+    let Some(completion) = completion else {
+        return response;
+    };
+    let (parts, body) = response.into_parts();
+    let wrapped = CompletionBody {
+        inner: body,
+        completion: Some(completion),
+    }
+    .boxed();
+    Response::from_parts(parts, wrapped)
+}
+
+/// Records the final file state before the response is constructed (so the
+/// file can no longer be replayed) and, when the last file just finished,
+/// defers clearing the session slot and emitting `SessionEnd` until the
+/// response body completes.
+async fn respond_after_finalize(
+    v2: &Arc<V2State>,
+    session_id: &str,
+    file_id: &str,
+    upload_guard: &mut UploadGuard,
+    result: SaveResult,
+    response: Response<BoxedBody>,
+) -> Result<Response<BoxedBody>, AppError> {
+    let complete = mark_file_status(v2, session_id, file_id, result).await;
+    upload_guard.disarm();
+    let completion = complete.then(|| SessionCompletion::new(v2.clone(), session_id.to_string()));
+    Ok(attach_session_completion(response, completion))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::nearby::lease::LeaseId;
+    use crate::nearby::wire::AttemptId;
+    use lru::LruCache;
+    use std::num::NonZeroUsize;
+    use std::time::Duration;
+    use tokio::sync::{mpsc, Mutex};
+
+    fn session_file(status: FileStatusV2) -> SessionFileV2 {
+        SessionFileV2 {
+            dto: FileDto {
+                id: "file".to_string(),
+                file_name: "file.bin".to_string(),
+                size: 1,
+                file_type: "application/octet-stream".to_string(),
+                sha256: None,
+                preview: None,
+                metadata: None,
+            },
+            token: "token".to_string(),
+            status,
+            attempts: 1,
+        }
+    }
+
+    fn test_state(
+        files: Vec<(&str, FileStatusV2)>,
+    ) -> (Arc<V2State>, mpsc::Receiver<ServerEventV2>) {
+        let (event_tx, event_rx) = mpsc::channel(8);
+        let session_files = files
+            .into_iter()
+            .map(|(id, status)| {
+                let mut file = session_file(status);
+                file.dto.id = id.to_string();
+                (id.to_string(), file)
+            })
+            .collect();
+        let state = Arc::new(V2State {
+            pin: None,
+            verify_checksums: true,
+            event_tx,
+            session: Mutex::new(Some(SessionStateV2::Active(UploadSessionV2 {
+                session_id: "session".to_string(),
+                sender_origin: SessionOrigin::Nearby {
+                    attempt_id: AttemptId([1u8; 16]),
+                    path_epoch: 1,
+                    peer_fingerprint: "AA".repeat(32),
+                    lease_id: LeaseId(7),
+                    remote_addr: Some("127.0.0.1:40000".parse().unwrap()),
+                    local_addr: Some("127.0.0.1:53317".parse().unwrap()),
+                },
+                files: session_files,
+                cancel: CancellationToken::new(),
+            }))),
+            pin_attempts: Mutex::new(LruCache::new(NonZeroUsize::new(16).unwrap())),
+            nearby: None,
+        });
+        (state, event_rx)
+    }
+
+    async fn active_status(state: &V2State, file_id: &str) -> Option<FileStatusV2> {
+        let slot = state.session.lock().await;
+        let Some(SessionStateV2::Active(session)) = slot.as_ref() else {
+            return None;
+        };
+        Some(session.files.get(file_id).unwrap().status)
+    }
+
+    #[tokio::test]
+    async fn last_file_keeps_session_active_until_response_body_finishes() {
+        let (state, mut events) = test_state(vec![("file", FileStatusV2::InProgress)]);
+        let complete = mark_file_status(&state, "session", "file", SaveResult::Success).await;
+        assert!(complete);
+        // The file is final before the response exists, but the session slot
+        // and SessionEnd are still pending.
+        assert_eq!(
+            active_status(&state, "file").await,
+            Some(FileStatusV2::Finished)
+        );
+        assert!(events.try_recv().is_err());
+
+        let completion = SessionCompletion::new(state.clone(), "session".to_string());
+        let response = attach_session_completion(Response::new(empty_body()), Some(completion));
+        let mut body = response.into_body();
+        let frame = std::future::poll_fn(|cx| Pin::new(&mut body).poll_frame(cx)).await;
+        assert!(frame.is_none());
+
+        let event = tokio::time::timeout(Duration::from_secs(1), events.recv())
+            .await
+            .expect("SessionEnd was not emitted after the response body finished")
+            .expect("event channel closed");
+        match event {
+            ServerEventV2::SessionEnd { session_id, reason } => {
+                assert_eq!(session_id, "session");
+                assert_eq!(reason, SessionEndReasonV2::Finished);
+            }
+            other => panic!("unexpected event: {other:?}"),
+        }
+        assert!(
+            active_status(&state, "file").await.is_none(),
+            "session slot must be cleared with SessionEnd"
+        );
+        assert!(
+            events.try_recv().is_err(),
+            "SessionEnd must be emitted once"
+        );
+    }
+
+    #[tokio::test]
+    async fn dropping_the_response_body_still_finishes_the_session_once() {
+        let (state, mut events) = test_state(vec![("file", FileStatusV2::InProgress)]);
+        assert!(mark_file_status(&state, "session", "file", SaveResult::Failed).await);
+        assert!(events.try_recv().is_err());
+
+        let completion = SessionCompletion::new(state.clone(), "session".to_string());
+        let response = attach_session_completion(Response::new(empty_body()), Some(completion));
+        drop(response);
+
+        let event = tokio::time::timeout(Duration::from_secs(1), events.recv())
+            .await
+            .expect("SessionEnd was not emitted after the response body was dropped")
+            .expect("event channel closed");
+        match event {
+            ServerEventV2::SessionEnd { session_id, reason } => {
+                assert_eq!(session_id, "session");
+                assert_eq!(reason, SessionEndReasonV2::Finished);
+            }
+            other => panic!("unexpected event: {other:?}"),
+        }
+        assert!(active_status(&state, "file").await.is_none());
+        assert!(events.try_recv().is_err());
+    }
+
+    #[tokio::test]
+    async fn non_final_files_do_not_attach_a_completion_until_the_last_one() {
+        let (state, mut events) = test_state(vec![
+            ("one", FileStatusV2::InProgress),
+            ("two", FileStatusV2::Pending),
+        ]);
+        assert!(!mark_file_status(&state, "session", "one", SaveResult::Success).await);
+        assert_eq!(
+            active_status(&state, "one").await,
+            Some(FileStatusV2::Finished)
+        );
+        assert!(events.try_recv().is_err());
+
+        // A checksum mismatch with attempts left stays retryable.
+        assert!(!mark_file_status(&state, "session", "two", SaveResult::HashMismatch).await);
+        assert_eq!(
+            active_status(&state, "two").await,
+            Some(FileStatusV2::Pending)
+        );
+        assert!(events.try_recv().is_err());
+
+        // Once the last file reaches a final state the completion is attached
+        // but still waits for the response body.
+        {
+            let mut slot = state.session.lock().await;
+            if let Some(SessionStateV2::Active(session)) = slot.as_mut() {
+                session.files.get_mut("two").unwrap().status = FileStatusV2::InProgress;
+            }
+        }
+        let complete = mark_file_status(&state, "session", "two", SaveResult::Success).await;
+        assert!(complete);
+        assert!(active_status(&state, "two").await.is_some());
+        assert!(events.try_recv().is_err());
+
+        let completion = SessionCompletion::new(state.clone(), "session".to_string());
+        drop(attach_session_completion(
+            Response::new(empty_body()),
+            Some(completion),
+        ));
+        let event = tokio::time::timeout(Duration::from_secs(1), events.recv())
+            .await
+            .expect("SessionEnd missing")
+            .unwrap();
+        assert!(matches!(event, ServerEventV2::SessionEnd { .. }));
+    }
+
+    #[tokio::test]
+    async fn cancelled_session_does_not_emit_finished_after_response_completion() {
+        let (state, mut events) = test_state(vec![("file", FileStatusV2::InProgress)]);
+        assert!(mark_file_status(&state, "session", "file", SaveResult::Success).await);
+        *state.session.lock().await = None;
+        let completion = SessionCompletion::new(state.clone(), "session".to_string());
+        drop(attach_session_completion(
+            Response::new(empty_body()),
+            Some(completion),
+        ));
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert!(events.try_recv().is_err());
     }
 }

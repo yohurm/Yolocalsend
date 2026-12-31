@@ -75,6 +75,7 @@ async fn start_register_server(
             pin: None,
             verify_checksums: true,
             event_tx,
+            nearby: None,
         }),
         WebConfig::default(),
         stop_rx,

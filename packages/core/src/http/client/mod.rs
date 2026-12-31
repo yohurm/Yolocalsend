@@ -1,5 +1,5 @@
 mod scoped_host;
-mod server_cert_verifier;
+pub(crate) mod server_cert_verifier;
 mod url;
 pub mod v2;
 pub mod v3;

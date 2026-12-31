@@ -110,6 +110,7 @@ pub struct PrepareUploadResponseDtoV2 {
     pub files: HashMap<String, String>,
 }
 
+#[derive(Debug)]
 pub struct PrepareUploadResultV2 {
     pub status_code: u16,
     pub response: Option<PrepareUploadResponseDtoV2>,

@@ -18,6 +18,8 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tokio::sync::{mpsc, oneshot, Mutex};
 use tokio_stream::wrappers::ReceiverStream;
 use tokio_util::sync::CancellationToken;
@@ -142,6 +144,7 @@ async fn start_test_server_with_verification(
             pin,
             verify_checksums,
             event_tx,
+            nearby: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -726,6 +729,25 @@ async fn test_upload_mismatched_sha256_attempts_exhausted() {
     tokio::time::sleep(Duration::from_millis(100)).await;
     let session_ends = server.session_ends.lock().await;
     assert_eq!(session_ends.len(), 1);
+    assert_eq!(session_ends[0].0, response.session_id);
+    assert_eq!(session_ends[0].1, SessionEndReasonV2::Finished);
+    drop(session_ends);
+
+    // The session slot was released after the final failed response, so a
+    // fresh session can be prepared.
+    let result = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file_dto("file-b", "b.bin", 5)]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(result.status_code, 200);
 }
 
 #[tokio::test]
@@ -1043,6 +1065,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            nearby: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1145,6 +1168,7 @@ async fn test_prepare_upload_cancelled_by_session_less_cancel() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            nearby: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1280,6 +1304,7 @@ async fn test_prepare_upload_aborted_by_sender_disconnect_tls() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            nearby: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1401,6 +1426,7 @@ async fn test_prepare_upload_normalizes_file_names_to_nfc() {
             pin: None,
             verify_checksums: true,
             event_tx,
+            nearby: None,
         }),
         WebConfig::default(),
         stop_rx,
@@ -1551,4 +1577,212 @@ async fn test_oversized_json_body_is_refused() {
             .unwrap();
         assert_eq!(response.status().as_u16(), 413, "{route}");
     }
+}
+
+fn raw_upload_request(
+    port: u16,
+    session_id: &str,
+    file_id: &str,
+    token: &str,
+    content_length: usize,
+) -> String {
+    format!(
+        "POST /api/localsend/v2/upload?sessionId={session_id}&fileId={file_id}&token={token} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\nContent-Length: {content_length}\r\n\r\n"
+    )
+}
+
+async fn read_raw_http_response(stream: &mut TcpStream) -> (u16, Vec<u8>) {
+    let mut raw = Vec::new();
+    tokio::time::timeout(Duration::from_secs(3), stream.read_to_end(&mut raw))
+        .await
+        .expect("timed out reading raw HTTP response")
+        .expect("failed to read raw HTTP response");
+    let split = raw
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .expect("response missing header terminator");
+    let head = String::from_utf8_lossy(&raw[..split]);
+    let status = head
+        .split_whitespace()
+        .nth(1)
+        .and_then(|value| value.parse::<u16>().ok())
+        .expect("invalid status line");
+    (status, raw[split + 4..].to_vec())
+}
+
+async fn wait_until_async<F, Fut>(mut condition: F)
+where
+    F: FnMut() -> Fut,
+    Fut: std::future::Future<Output = bool>,
+{
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(3);
+    loop {
+        if condition().await {
+            return;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "condition timed out"
+        );
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+}
+
+/// The last file becomes final (non-replayable) before its HTTP response is
+/// read, and the session ends exactly once only after the response body is
+/// completed by hyper.
+#[tokio::test]
+async fn last_upload_response_completion_ends_session_once_and_blocks_replay() {
+    let server = start_test_server(None, true, None).await;
+    let client = LsHttpClientV2::try_new_without_cert().unwrap();
+    let bytes = b"last-file".to_vec();
+    let mut file = file_dto("file-a", "a.bin", bytes.len() as u64);
+    file.sha256 = Some(sha256_hex(&bytes));
+    let prepared = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap()
+        .response
+        .unwrap();
+    let token = prepared.files.get("file-a").unwrap().clone();
+
+    let mut stream = TcpStream::connect(("127.0.0.1", server.port))
+        .await
+        .unwrap();
+    let head = raw_upload_request(
+        server.port,
+        &prepared.session_id,
+        "file-a",
+        &token,
+        bytes.len(),
+    );
+    stream.write_all(head.as_bytes()).await.unwrap();
+    stream.write_all(&bytes).await.unwrap();
+    stream.flush().await.unwrap();
+
+    // The request was fully sent; the response is intentionally not read yet.
+    wait_until_async(|| {
+        let received = server.received.clone();
+        let bytes = bytes.clone();
+        async move { received.lock().await.get("file-a") == Some(&bytes) }
+    })
+    .await;
+
+    // The file is already finished and cannot be uploaded again, even though
+    // the first response body has not been consumed by the client yet.
+    let replay = upload_bytes(
+        &client,
+        server.port,
+        &prepared.session_id,
+        "file-a",
+        &token,
+        b"again",
+    )
+    .await;
+    assert_status(replay, 403);
+
+    let (status, body) = read_raw_http_response(&mut stream).await;
+    assert_eq!(status, 200, "{}", String::from_utf8_lossy(&body));
+
+    wait_until_async(|| {
+        let session_ends = server.session_ends.clone();
+        async move { !session_ends.lock().await.is_empty() }
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let session_ends = server.session_ends.lock().await;
+    assert_eq!(
+        *session_ends,
+        vec![(prepared.session_id.clone(), SessionEndReasonV2::Finished)]
+    );
+    drop(session_ends);
+
+    // The slot was released with SessionEnd.
+    let result = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file_dto("file-b", "b.bin", 5)]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(result.status_code, 200);
+}
+
+/// A sender that disconnects mid-body on the last file still finalizes the
+/// file as failed, clears the slot and emits `SessionEnd` exactly once.
+#[tokio::test]
+async fn last_upload_disconnect_finalizes_failure_and_cleans_session_once() {
+    let server = start_test_server(None, true, None).await;
+    let client = LsHttpClientV2::try_new_without_cert().unwrap();
+    let file = file_dto("file-a", "a.bin", 1000);
+    let prepared = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap()
+        .response
+        .unwrap();
+    let token = prepared.files.get("file-a").unwrap().clone();
+
+    let mut stream = TcpStream::connect(("127.0.0.1", server.port))
+        .await
+        .unwrap();
+    let head = raw_upload_request(server.port, &prepared.session_id, "file-a", &token, 1000);
+    stream.write_all(head.as_bytes()).await.unwrap();
+    stream.write_all(b"short").await.unwrap();
+    stream.flush().await.unwrap();
+    drop(stream);
+
+    wait_until_async(|| {
+        let session_ends = server.session_ends.clone();
+        async move { !session_ends.lock().await.is_empty() }
+    })
+    .await;
+    tokio::time::sleep(Duration::from_millis(100)).await;
+    let session_ends = server.session_ends.lock().await;
+    assert_eq!(
+        *session_ends,
+        vec![(prepared.session_id.clone(), SessionEndReasonV2::Finished)]
+    );
+    drop(session_ends);
+    assert!(server
+        .received
+        .lock()
+        .await
+        .get("file-a")
+        .is_none_or(|received| received.len() < 1000));
+
+    let result = client
+        .prepare_upload(
+            ProtocolType::Http,
+            "127.0.0.1",
+            server.port,
+            None,
+            prepare_upload_request(&[file_dto("file-b", "b.bin", 5)]),
+            None,
+            CancellationToken::new(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(result.status_code, 200);
 }

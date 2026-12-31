@@ -1,6 +1,7 @@
 pub mod common;
 mod connection_limit;
 pub mod internal;
+mod nearby_ingress;
 mod peer_ip;
 pub mod v2;
 pub mod v3;
@@ -13,6 +14,8 @@ use crate::http::server::internal::{InternalConfig, InternalState};
 use crate::http::server::v2::ServerEventV2;
 use crate::http::server::web::{WebConfig, WebShare};
 use crate::http::state::ClientInfo;
+use crate::nearby::admission::{EntranceKind, IngressEvidence};
+use crate::nearby::server_state::NearbyServerState;
 use common::client_cert_verifier::CustomClientCertVerifier;
 use common::error::AppError;
 use common::response;
@@ -29,7 +32,7 @@ use std::fmt::Debug;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::num::NonZeroUsize;
 use std::ops::Deref;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex as StdMutex};
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::{mpsc, oneshot, Mutex};
 use tokio_util::sync::CancellationToken;
@@ -48,6 +51,10 @@ pub struct ServerConfigV2 {
 
     /// Channel on which the server emits events that must be handled by the application.
     pub event_tx: mpsc::Sender<ServerEventV2>,
+
+    /// Shared nearby temporary-entrance state. `None` disables nearby ingress
+    /// handling and keeps the original LAN-only behavior.
+    pub nearby: Option<Arc<StdMutex<NearbyServerState>>>,
 }
 
 /// Runtime state of the v2 protocol endpoints.
@@ -66,6 +73,9 @@ pub(crate) struct V2State {
 
     /// Maps client IPs to the number of failed PIN attempts.
     pub(crate) pin_attempts: Mutex<LruCache<IpAddr, u32>>,
+
+    /// Shared nearby state, when nearby ingress is enabled.
+    pub(crate) nearby: Option<Arc<StdMutex<NearbyServerState>>>,
 }
 
 #[derive(Clone)]
@@ -100,13 +110,36 @@ impl AppState {
         web_config: WebConfig,
     ) -> Self {
         let v2 = v2_config.map(|config| {
-            Arc::new(V2State {
+            let nearby_state = config.nearby.clone();
+            let v2 = Arc::new(V2State {
                 pin: config.pin,
                 verify_checksums: config.verify_checksums,
                 event_tx: config.event_tx,
                 session: Mutex::new(None),
                 pin_attempts: Mutex::new(LruCache::new(NonZeroUsize::new(200).unwrap())),
-            })
+                nearby: config.nearby,
+            });
+            if let Some(nearby) = nearby_state {
+                // A lease that ends (released, closing, invalidated, expired)
+                // must cancel the v2 HTTP session bound to that nearby lease.
+                let weak = Arc::downgrade(&v2);
+                let observer: crate::nearby::server_state::LeaseCancelObserver =
+                    Arc::new(move |lease_id| {
+                        let Some(v2) = weak.upgrade() else {
+                            return;
+                        };
+                        if let Ok(handle) = tokio::runtime::Handle::try_current() {
+                            handle.spawn(async move {
+                                v2::cancel_sessions_for_lease(&v2, lease_id).await;
+                            });
+                        }
+                    });
+                nearby
+                    .lock()
+                    .unwrap_or_else(|poisoned| poisoned.into_inner())
+                    .set_lease_cancel_observer(observer);
+            }
+            v2
         });
 
         let internal = internal_config.map(|config| Arc::new(InternalState::new(config)));
@@ -210,6 +243,11 @@ impl ServerHandle {
             }
             _ => false,
         }
+    }
+
+    /// Shared nearby state passed to [`ServerConfigV2::nearby`], if enabled.
+    pub fn nearby_state(&self) -> Option<Arc<StdMutex<NearbyServerState>>> {
+        self.v2.as_ref().and_then(|v2| v2.nearby.clone())
     }
 }
 
@@ -490,6 +528,20 @@ async fn serve_connection(
     tls_acceptor: Option<tokio_rustls::TlsAcceptor>,
     app_state: AppState,
 ) {
+    // Capture the concrete local destination address before TLS consumes the
+    // socket. For accepted wildcard-listener sockets the OS reports the actual
+    // local IP, including the IPv6 destination address on the IPv6 listener.
+    let local_addr = tcp_stream.local_addr().ok();
+    // Interface ownership evidence is captured once at accept time; dispatch
+    // re-checks the live policy against it on every request.
+    let kernel_ifindex = crate::nearby::admission::kernel_ingress_ifindex(&tcp_stream);
+    let interface_evidence = crate::nearby::admission::probe_ingress_evidence(
+        local_addr,
+        Some(remote_addr),
+        kernel_ifindex,
+    );
+    let entrance = nearby_ingress::initial_entrance(&app_state, interface_evidence.as_ref());
+
     let res = match tls_acceptor {
         Some(tls_acceptor) => {
             let tls_stream = match tls_acceptor.accept(tcp_stream).await {
@@ -512,6 +564,10 @@ async fn serve_connection(
                         .deref()
                         .peer_certificates()
                         .and_then(|certs| certs.first().map(|cert| cert.to_vec())),
+                    local_addr,
+                    remote_addr: Some(remote_addr),
+                    interface_evidence,
+                    entrance,
                 }
             };
 
@@ -522,6 +578,10 @@ async fn serve_connection(
                 ip: PeerIp::from_remote_addr(&remote_addr),
                 tls: false,
                 cert: None,
+                local_addr,
+                remote_addr: Some(remote_addr),
+                interface_evidence,
+                entrance,
             };
             serve_http(tcp_stream, client_info, app_state).await
         }
@@ -585,6 +645,23 @@ pub struct RequestClientInfo {
     /// `None` without TLS, or on TLS when the client presented no certificate
     /// (only possible while the web pages are served).
     cert: Option<Vec<u8>>,
+
+    /// Concrete local destination address the connection was accepted on.
+    local_addr: Option<SocketAddr>,
+
+    /// Full remote socket address (IP, scope and source port).
+    remote_addr: Option<SocketAddr>,
+
+    /// Interface ownership and peer on-link evidence captured at accept time
+    /// (local address, interface-table candidate, kernel ingress interface
+    /// when available, overlap and scope facts). Used for the live admission
+    /// decision; `None` fails closed to a temporary entrance while restricted.
+    interface_evidence: Option<IngressEvidence>,
+
+    /// Entrance classification at accept time, when nearby state is
+    /// configured. Dispatch re-classifies per request using
+    /// `interface_evidence`.
+    entrance: Option<EntranceKind>,
 }
 
 impl RequestClientInfo {
@@ -639,9 +716,17 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
         return Err(AppError::Status(StatusCode::INTERNAL_SERVER_ERROR));
     };
 
+    let method = req.method().clone();
+    let path = req.uri().path().to_string();
+    let route = nearby_ingress::resolve_route(&state, &client_info, &method, &path)?;
+    let ctx = match route {
+        nearby_ingress::Route::Bind => return nearby_ingress::bind(req, state, client_info).await,
+        nearby_ingress::Route::Lan(ctx) | nearby_ingress::Route::Nearby(ctx) => ctx,
+    };
+
     let v2_enabled = state.v2.is_some();
 
-    match (req.method(), req.uri().path()) {
+    match (&method, path.as_str()) {
         (&Method::GET, "/") => Ok(web::index(&state)),
         (&Method::GET, "/i18n.json") => web::i18n(&state),
         (&Method::POST, "/api/localsend/v2/prepare-download") => {
@@ -672,21 +757,21 @@ async fn handle_request_inner(mut req: Request<Incoming>) -> Result<Response<Box
                 return Err(AppError::Status(StatusCode::NOT_FOUND));
             }
 
-            v2::prepare_upload(req, state, client_info).await
+            v2::prepare_upload(req, state, client_info, ctx).await
         }
         (&Method::POST, "/api/localsend/v2/upload") => {
             if !v2_enabled {
                 return Err(AppError::Status(StatusCode::NOT_FOUND));
             }
 
-            v2::upload(req, state, client_info).await
+            v2::upload(req, state, client_info, ctx).await
         }
         (&Method::POST, "/api/localsend/v2/cancel") => {
             if !v2_enabled {
                 return Err(AppError::Status(StatusCode::NOT_FOUND));
             }
 
-            v2::cancel(req, state, client_info).await
+            v2::cancel(req, state, client_info, ctx).await
         }
         // The versioned path is retained for compatibility, but this endpoint is internal.
         (&Method::POST, "/api/localsend/v2/show") => internal::show(req, state).await,
