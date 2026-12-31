@@ -163,6 +163,7 @@ impl App {
             ServerEventV2::PrepareUpload {
                 session_id,
                 ip,
+                ingress: _,
                 info,
                 sender_fingerprint,
                 files,
@@ -291,7 +292,7 @@ impl App {
                     );
                 }
             }
-            ServerEventV2::CancelReceived { ip, session_id } => {
+            ServerEventV2::CancelReceived { ip, session_id, .. } => {
                 if let Some(send) = &self.send
                     && send.session_id.as_deref() == Some(session_id.as_str())
                     && send.host == ip.to_string()
