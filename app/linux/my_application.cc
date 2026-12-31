@@ -10,6 +10,7 @@
 #endif
 
 #include "flutter/generated_plugin_registrant.h"
+#include "nearby_adapter.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -30,6 +31,8 @@ struct _MyApplication {
   gchar* render_check_path;
   // Locked file descriptor of the render check while this launch owns it.
   int render_check_fd;
+  // Native nearby wireless adapter and its platform channels.
+  NearbyAdapter* nearby_adapter;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
@@ -322,6 +325,11 @@ static void my_application_activate(GApplication* application) {
   fl_method_channel_set_method_call_handler(
       platform_channel, platform_method_call_cb, self, nullptr);
 
+  if (self->nearby_adapter == nullptr) {
+    self->nearby_adapter = new NearbyAdapter(
+        fl_engine_get_binary_messenger(fl_view_get_engine(view)));
+  }
+
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
 
@@ -354,6 +362,11 @@ static gboolean my_application_local_command_line(GApplication* application, gch
 // Implements GObject::dispose.
 static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
+  if (self->nearby_adapter != nullptr) {
+    self->nearby_adapter->Shutdown();
+    delete self->nearby_adapter;
+    self->nearby_adapter = nullptr;
+  }
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   // Returning from main() is a regular quit.
   release_render_check(self);
@@ -373,6 +386,7 @@ static void my_application_init(MyApplication* self) {
   self->render_check_path =
       g_build_filename(self->state_dir, kRenderCheckFile, nullptr);
   self->render_check_fd = -1;
+  self->nearby_adapter = nullptr;
 }
 
 MyApplication* my_application_new() {

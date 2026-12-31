@@ -64,6 +64,8 @@ class TranslationsZhCn extends Translations with BaseTranslations<AppLocale, Tra
   @override
   late final Translations$verifyPage$zh_CN verifyPage = Translations$verifyPage$zh_CN.internal(_root);
   @override
+  late final Translations$nearby$zh_CN nearby = Translations$nearby$zh_CN.internal(_root);
+  @override
   late final Translations$receivePage$zh_CN receivePage = Translations$receivePage$zh_CN.internal(_root);
   @override
   late final Translations$receiveOptionsPage$zh_CN receiveOptionsPage = Translations$receiveOptionsPage$zh_CN.internal(_root);
@@ -382,6 +384,31 @@ class Translations$verifyPage$zh_CN extends Translations$verifyPage$en {
   String get text => '文本';
   @override
   String get question => '在另一台设备上显示的内容相同吗？';
+}
+
+// Path: nearby
+class Translations$nearby$zh_CN extends Translations$nearby$en {
+  Translations$nearby$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String remainingSeconds({required Object seconds}) => '${seconds} 秒';
+  @override
+  late final Translations$nearby$failures$zh_CN failures = Translations$nearby$failures$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$capabilities$zh_CN capabilities = Translations$nearby$capabilities$zh_CN.internal(_root);
+  @override
+  String get requestPermissions => '请求权限';
+  @override
+  late final Translations$nearby$send$zh_CN send = Translations$nearby$send$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$receive$zh_CN receive = Translations$nearby$receive$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$trusted$zh_CN trusted = Translations$nearby$trusted$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$verify$zh_CN verify = Translations$nearby$verify$zh_CN.internal(_root);
 }
 
 // Path: receivePage
@@ -1196,6 +1223,236 @@ class Translations$deviceDetailsPage$logs$zh_CN extends Translations$deviceDetai
   String multicastInbound({required Object host}) => '收到多播通告（${host}）';
 }
 
+// Path: nearby.failures
+class Translations$nearby$failures$zh_CN extends Translations$nearby$failures$en {
+  Translations$nearby$failures$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get unsupported => '此设备不支持该功能';
+  @override
+  String get busy => '另一项传输正在占用附近连接';
+  @override
+  String get timeout => '连接超时';
+  @override
+  String get permissionDenied => '缺少附近权限';
+  @override
+  String get disabled => '附近无线功能已关闭';
+  @override
+  String get identityMismatch => '设备身份不一致';
+  @override
+  String get noSharedPath => '没有共同的传输方式';
+  @override
+  String get linkFailed => '无法建立直连';
+  @override
+  String get bindFailed => '无法绑定直连';
+  @override
+  String get cancelled => '已取消';
+  @override
+  String get protocolError => '附近协议不兼容';
+  @override
+  String get networkUnavailable => 'Wi-Fi 或蓝牙已关闭';
+  @override
+  String get rejected => '连接已被拒绝';
+  @override
+  String get systemNetworkUnavailable => '系统未提供可用网络';
+}
+
+// Path: nearby.capabilities
+class Translations$nearby$capabilities$zh_CN extends Translations$nearby$capabilities$en {
+  Translations$nearby$capabilities$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get bleAdvertise => '蓝牙广播';
+  @override
+  String get bleScan => '蓝牙扫描';
+  @override
+  String get gattServer => '蓝牙连接（接收）';
+  @override
+  String get gattClient => '蓝牙连接（发送）';
+  @override
+  String get awareControl => 'Wi-Fi Aware 控制';
+  @override
+  String get awareData => 'Wi-Fi Aware 传输';
+  @override
+  String get direct => 'Wi-Fi Direct';
+  @override
+  String get appleP2p => 'Apple 点对点';
+  @override
+  String get hostHotspot => '临时热点（创建）';
+  @override
+  String get joinHotspot => '临时热点（加入）';
+  @override
+  String get managedStream => '受管传输';
+}
+
+// Path: nearby.send
+class Translations$nearby$send$zh_CN extends Translations$nearby$send$en {
+  Translations$nearby$send$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get lanDevices => '局域网可发送设备';
+  @override
+  String get nearbyCandidates => '附近候选';
+  @override
+  String get refresh => '刷新附近搜索';
+  @override
+  String get stop => '停止搜索';
+  @override
+  String get scanning => '正在搜索附近设备…';
+  @override
+  String get scanFinished => '搜索已结束，刷新可重新搜索。';
+  @override
+  String get scanStartFailed => '附近搜索无法启动';
+  @override
+  String temporaryName({required Object marker}) => '附近设备 ${marker}';
+  @override
+  String marker({required Object marker}) => '标记 ${marker}';
+  @override
+  late final Translations$nearby$send$sources$zh_CN sources = Translations$nearby$send$sources$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$send$roles$zh_CN roles = Translations$nearby$send$roles$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$send$paths$zh_CN paths = Translations$nearby$send$paths$zh_CN.internal(_root);
+  @override
+  String availablePaths({required Object paths}) => '可用路径：${paths}';
+  @override
+  late final Translations$nearby$send$phases$zh_CN phases = Translations$nearby$send$phases$zh_CN.internal(_root);
+  @override
+  late final Translations$nearby$send$unavailableReasons$zh_CN unavailableReasons = Translations$nearby$send$unavailableReasons$zh_CN.internal(_root);
+  @override
+  String connectingTitle({required Object name}) => '正在连接 ${name}';
+  @override
+  String get verifyingTitle => '等待核验';
+  @override
+  String get verifyingBody => '发送文件前，请比较两台设备上的图标。';
+  @override
+  String get verifyNow => '核验设备';
+  @override
+  String get localConfirmedWaiting => '本机已确认，等待对方';
+  @override
+  String get hotspotJoinPrompt => '请在系统提示中选择连接，临时网络可能无法上网';
+  @override
+  String get hotspotJoinHint => '如未看到系统提示，请返回本应用后重试。';
+  @override
+  String get cancelAttempt => '取消连接';
+  @override
+  String readyTitle({required Object name}) => '已连接 ${name}';
+  @override
+  String get readyBody => '直连路径已就绪。';
+  @override
+  String get failureTitle => '无法连接';
+  @override
+  String get recoveryTitle => '恢复办法';
+  @override
+  String get retry => '重试';
+  @override
+  late final Translations$nearby$send$recovery$zh_CN recovery = Translations$nearby$send$recovery$zh_CN.internal(_root);
+}
+
+// Path: nearby.receive
+class Translations$nearby$receive$zh_CN extends Translations$nearby$receive$en {
+  Translations$nearby$receive$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => '对附近设备可见';
+  @override
+  String get turnOn => '开启';
+  @override
+  String get turnOff => '关闭';
+  @override
+  String get extend => '续开';
+  @override
+  String extendHint({required Object seconds}) => '附近设备最多可在 ${seconds} 秒内发现这台设备。';
+  @override
+  String get visibleExpired => '附近可见时间已结束';
+  @override
+  String marker({required Object marker}) => '临时标记：${marker}';
+  @override
+  String get markerUnavailable => '临时标记即将出现';
+  @override
+  late final Translations$nearby$receive$status$zh_CN status = Translations$nearby$receive$status$zh_CN.internal(_root);
+  @override
+  String get unavailableTitle => '附近接收不可用';
+  @override
+  String get advertiseStartFailed => '附近可见无法开启';
+  @override
+  String get verifyPrompt => '附近设备正在等待你核对核验图标。';
+  @override
+  String get openSettings => '打开设置';
+  @override
+  String get privacyNote => '仅显示临时标记，不会公开文件、名称或秘密。';
+}
+
+// Path: nearby.trusted
+class Translations$nearby$trusted$zh_CN extends Translations$nearby$trusted$en {
+  Translations$nearby$trusted$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => '已记住的附近设备';
+  @override
+  String get unnamed => '未命名设备';
+  @override
+  String fingerprintPrefix({required Object prefix}) => '指纹：${prefix}…';
+  @override
+  String confirmedAt({required Object time}) => '确认时间：${time}';
+  @override
+  String get revoke => '移除';
+  @override
+  String get revokeTitle => '移除此设备？';
+  @override
+  String get revokeContent => '下次连接时需要重新核验此设备。';
+}
+
+// Path: nearby.verify
+class Translations$nearby$verify$zh_CN extends Translations$nearby$verify$en {
+  Translations$nearby$verify$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get title => '核验附近设备';
+  @override
+  String get subtitle => '请与另一台设备比较下面的图标。';
+  @override
+  String attempt({required Object marker}) => '尝试标记 ${marker}';
+  @override
+  String get icons => '图标';
+  @override
+  String get text => '文本';
+  @override
+  String get question => '在另一台设备上显示的内容相同吗？';
+  @override
+  String get confirm => '确认一致';
+  @override
+  String get reject => '不一致';
+  @override
+  String get remember => '记住此设备';
+  @override
+  String get rememberHint => '仅保存设备身份，方便下次连接。';
+  @override
+  String get waiting => '正在等待设备证书…';
+  @override
+  String get ignored => '忽略或超时的核验会自动结束此次尝试。';
+  @override
+  String get securityNote => '只有两边屏幕显示相同图标时才确认。';
+}
+
 // Path: progressPage.total
 class Translations$progressPage$total$zh_CN extends Translations$progressPage$total$en {
   Translations$progressPage$total$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
@@ -1657,6 +1914,153 @@ class Translations$settingsTab$network$networkOptions$zh_CN extends Translations
   String get all => '所有';
   @override
   String get filtered => '已过滤';
+}
+
+// Path: nearby.send.sources
+class Translations$nearby$send$sources$zh_CN extends Translations$nearby$send$sources$en {
+  Translations$nearby$send$sources$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get ble => '蓝牙';
+  @override
+  String get aware => 'Wi-Fi Aware';
+  @override
+  String get direct => 'Wi-Fi Direct';
+  @override
+  String get appleP2p => 'Apple 点对点';
+}
+
+// Path: nearby.send.roles
+class Translations$nearby$send$roles$zh_CN extends Translations$nearby$send$roles$en {
+  Translations$nearby$send$roles$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get send => '可发送';
+  @override
+  String get receive => '可接收';
+}
+
+// Path: nearby.send.paths
+class Translations$nearby$send$paths$zh_CN extends Translations$nearby$send$paths$en {
+  Translations$nearby$send$paths$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get lan => '局域网';
+  @override
+  String get aware => 'Wi-Fi Aware';
+  @override
+  String get direct => 'Wi-Fi Direct';
+  @override
+  String get appleP2p => 'Apple 点对点';
+  @override
+  String get hotspot => '临时热点';
+}
+
+// Path: nearby.send.phases
+class Translations$nearby$send$phases$zh_CN extends Translations$nearby$send$phases$en {
+  Translations$nearby$send$phases$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get discovered => '已发现';
+  @override
+  String get controlConnecting => '正在连接…';
+  @override
+  String get verifying => '等待核验';
+  @override
+  String get linking => '正在建立直连…';
+  @override
+  String get binding => '正在绑定连接…';
+  @override
+  String get ready => '已就绪';
+  @override
+  String get failed => '失败';
+}
+
+// Path: nearby.send.unavailableReasons
+class Translations$nearby$send$unavailableReasons$zh_CN extends Translations$nearby$send$unavailableReasons$en {
+  Translations$nearby$send$unavailableReasons$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get localCannotSend => '此设备当前无法发送';
+  @override
+  String get notReceiving => '对方当前未开启接收';
+  @override
+  String get noDataPath => '已发现，但暂时没有可用的传输路径';
+  @override
+  String get localMissingPath => '与此设备没有共同的传输路径';
+}
+
+// Path: nearby.send.recovery
+class Translations$nearby$send$recovery$zh_CN extends Translations$nearby$send$recovery$en {
+  Translations$nearby$send$recovery$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get unsupported => '请开启蓝牙或 Wi-Fi，或让两台设备连接到同一网络。';
+  @override
+  String get busy => '请等对方完成当前传输后再试。';
+  @override
+  String get timeout => '请让两台设备保持解锁并停留在附近页面，然后重试。';
+  @override
+  String get permissionDenied => '请在系统设置中允许附近权限，然后重新搜索。';
+  @override
+  String get disabled => '请开启蓝牙和 Wi-Fi 后重试。';
+  @override
+  String get identityMismatch => '为安全起见已停止连接。请重新确认设备后再试。';
+  @override
+  String get noSharedPath => '请在两台设备上开启蓝牙或 Wi-Fi，或连接到同一 Wi-Fi。';
+  @override
+  String get linkFailed => '请靠近一些后重试，或让两台设备连接同一 Wi-Fi。';
+  @override
+  String get bindFailed => '请重试；若仍失败，请让两台设备重新连接同一 Wi-Fi。';
+  @override
+  String get cancelled => '重新选择设备即可发起新的尝试。';
+  @override
+  String get protocolError => '请将两台设备更新到兼容的应用版本。';
+  @override
+  String get networkUnavailable => '请开启 Wi-Fi 后重试。';
+  @override
+  String get rejected => '重新选择设备即可发起新的尝试。';
+  @override
+  String get systemNetworkUnavailable => '请在系统提示中重新选择临时网络，或取消后重试。';
+}
+
+// Path: nearby.receive.status
+class Translations$nearby$receive$status$zh_CN extends Translations$nearby$receive$status$en {
+  Translations$nearby$receive$status$zh_CN.internal(TranslationsZhCn root) : this._root = root, super.internal(root);
+
+  final TranslationsZhCn _root; // ignore: unused_field
+
+  // Translations
+  @override
+  String get idle => '附近设备不可见';
+  @override
+  String get advertising => '等待附近设备请求';
+  @override
+  String get connecting => '附近设备正在连接';
+  @override
+  String get verifying => '附近设备等待核验';
+  @override
+  String get connected => '附近设备已连接';
+  @override
+  String get transferring => '正在接收附近设备的文件';
 }
 
 // Path: progressPage.total.title

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
@@ -24,6 +26,8 @@ import 'package:localsend_app/widget/dialogs/send_mode_help_dialog.dart';
 import 'package:localsend_app/widget/file_thumbnail.dart';
 import 'package:localsend_app/widget/list_tile/device_list_tile.dart';
 import 'package:localsend_app/widget/list_tile/device_placeholder_list_tile.dart';
+import 'package:localsend_app/widget/nearby/nearby_lifecycle_listener.dart';
+import 'package:localsend_app/widget/nearby/nearby_send_section.dart';
 import 'package:localsend_app/widget/opacity_slideshow.dart';
 import 'package:localsend_app/widget/responsive_builder.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
@@ -54,6 +58,7 @@ class SendTab extends StatelessWidget {
         return ResponsiveListView(
           padding: EdgeInsets.zero,
           children: [
+            const NearbyLifecycleListener(),
             const SizedBox(height: 20),
             if (vm.selectedFiles.isEmpty) ...[
               Padding(
@@ -174,7 +179,7 @@ class SendTab extends StatelessWidget {
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    child: Text(t.sendTab.nearbyDevices, style: Theme.of(context).textTheme.titleMedium),
+                    child: Text(t.nearby.send.lanDevices, style: Theme.of(context).textTheme.titleMedium),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -231,6 +236,17 @@ class SendTab extends StatelessWidget {
                 ),
               );
             }),
+            NearbySendSection(
+              state: vm.nearbyState,
+              onRefresh: () => unawaited(vm.onRefreshNearby()),
+              onStopScan: () => unawaited(vm.onStopNearbyScan()),
+              onSelectCandidate: (candidate) => unawaited(vm.onSelectNearbyCandidate(candidate)),
+              onCancelAttempt: () => unawaited(vm.onCancelNearbyAttempt()),
+              onRetryAttempt: () => unawaited(vm.onRetryNearbyAttempt()),
+              onOpenVerification: () => unawaited(vm.onOpenNearbyVerification(context)),
+              onOpenSettings: () => unawaited(vm.onOpenNearbySettings()),
+              onRequestPermissions: () => unawaited(vm.onRequestNearbyPermissions()),
+            ),
             const SizedBox(height: 10),
             Center(
               child: TextButton(

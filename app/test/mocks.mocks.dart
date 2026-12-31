@@ -12,6 +12,7 @@ import 'package:localsend_app/model/persistence/color_mode.dart' as _i10;
 import 'package:localsend_app/model/persistence/favorite_device.dart' as _i7;
 import 'package:localsend_app/model/persistence/quick_save_mode.dart' as _i12;
 import 'package:localsend_app/model/persistence/receive_history_entry.dart' as _i6;
+import 'package:localsend_app/model/persistence/trusted_nearby_peer.dart' as _i16;
 import 'package:localsend_app/model/send_mode.dart' as _i13;
 import 'package:localsend_app/provider/persistence_provider.dart' as _i4;
 import 'package:localsend_isolates/model/device.dart' as _i14;
@@ -138,6 +139,24 @@ class MockPersistenceService extends _i1.Mock implements _i4.PersistenceService 
   _i5.Future<void> setFavorites(List<_i7.FavoriteDevice>? entries) =>
       (super.noSuchMethod(
             Invocation.method(#setFavorites, [entries]),
+            returnValue: _i5.Future<void>.value(),
+            returnValueForMissingStub: _i5.Future<void>.value(),
+          )
+          as _i5.Future<void>);
+
+  @override
+  List<_i16.TrustedNearbyPeer> getTrustedNearbyPeers() =>
+      (super.noSuchMethod(
+            Invocation.method(#getTrustedNearbyPeers, []),
+            returnValue: <_i16.TrustedNearbyPeer>[],
+            returnValueForMissingStub: <_i16.TrustedNearbyPeer>[],
+          )
+          as List<_i16.TrustedNearbyPeer>);
+
+  @override
+  _i5.Future<void> setTrustedNearbyPeers(List<_i16.TrustedNearbyPeer>? peers) =>
+      (super.noSuchMethod(
+            Invocation.method(#setTrustedNearbyPeers, [peers]),
             returnValue: _i5.Future<void>.value(),
             returnValueForMissingStub: _i5.Future<void>.value(),
           )

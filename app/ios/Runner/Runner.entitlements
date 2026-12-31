@@ -10,5 +10,17 @@
 	<array>
 		<string>group.org.localsend.localsendApp</string>
 	</array>
+	<!--
+	  Nearby wireless additions that are intentionally NOT enabled here because
+	  they must be granted by the App ID / provisioning profile and adding an
+	  unprovisioned entitlement breaks device code signing:
+
+	  * com.apple.developer.wifi-aware = [Publish, Subscribe]  (Wi-Fi Aware, iOS 26+)
+	  * com.apple.developer.networking.HotspotConfiguration    (NEHotspotConfigurationManager join)
+
+	  The native adapter checks these entitlements at runtime and reports the
+	  matching capability as unavailable until the profile includes them.
+	  CoreBluetooth and Network.framework peer-to-peer need no entitlement.
+	-->
 </dict>
 </plist>

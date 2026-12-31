@@ -11,9 +11,10 @@ import Flutter
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    let messenger = engineBridge.applicationRegistrar.messenger()
     let channel = FlutterMethodChannel(
         name: "ios-delegate-channel",
-        binaryMessenger: engineBridge.applicationRegistrar.messenger()
+        binaryMessenger: messenger
     )
     channel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
         if call.method == "isReduceMotionEnabled" {
@@ -22,6 +23,8 @@ import Flutter
           result(FlutterMethodNotImplemented)
         }
     }
+    // Yolocalsend nearby wireless adapter (CoreBluetooth, Bonjour/P2P, hotspot join).
+    NearbyPlugin.register(binaryMessenger: messenger)
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
 }

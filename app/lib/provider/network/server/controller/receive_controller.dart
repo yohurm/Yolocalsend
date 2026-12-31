@@ -15,6 +15,7 @@ import 'package:localsend_app/provider/file_transfer_provider.dart';
 import 'package:localsend_app/provider/http_provider.dart';
 import 'package:localsend_app/provider/logging/discovery_logs_provider.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
+import 'package:localsend_app/provider/network/server/controller/nearby_completion_scheduler.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/network/server/server_utils.dart';
 import 'package:localsend_app/provider/receive_history_provider.dart';
@@ -24,6 +25,7 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/native/directories.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/util/native/tray_helper.dart';
+import 'package:localsend_app/util/nearby/nearby_transfer_helpers.dart';
 import 'package:localsend_app/widget/dialogs/open_file_dialog.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/device.dart';
@@ -49,6 +51,71 @@ class ReceiveController {
   final ServerUtils server;
 
   ReceiveController(this.server);
+
+  /// Nearby ingress bound to each active receive session, keyed by session ID.
+  final Map<String, NearbyIngressData> _nearbyBySession = <String, NearbyIngressData>{};
+
+  /// All receive session IDs that originated from the nearby ingress. Kept
+  /// until the receive session is closed so policies such as quick-save stay
+  /// disabled even after the route itself has been released.
+  final Set<String> _nearbySessionIds = <String>{};
+
+  /// Delays the `SessionCompleted` notification for nearby receive sessions so
+  /// the final HTTP response can leave before the route lease is released.
+  late final NearbyCompletionScheduler _nearbyCompletion = NearbyCompletionScheduler(
+    onComplete: (attemptId) async {
+      _fireNearby(IsolateNearbySessionCompletedAction(attemptId: attemptId));
+    },
+  );
+
+  bool isNearbySession(String sessionId) => _nearbySessionIds.contains(sessionId) || _nearbyBySession.containsKey(sessionId);
+
+  /// Requests completion of the nearby receive session [sessionId].
+  ///
+  /// Normal completion waits for the bounded grace period so the final HTTP
+  /// response is written before the nearby route is torn down. Explicit
+  /// cancels/closes/overrides pass [immediate] and clean up right away.
+  void _finishNearbyReceive(String sessionId, {bool immediate = false}) {
+    final ingress = _nearbyBySession[sessionId];
+    if (ingress == null) {
+      if (immediate) {
+        _nearbyCompletion.completeNow(sessionId: sessionId);
+      }
+      return;
+    }
+    if (immediate) {
+      _nearbyCompletion.completeNow(sessionId: sessionId, attemptId: ingress.attemptId);
+    } else {
+      _nearbyCompletion.schedule(sessionId: sessionId, attemptId: ingress.attemptId);
+    }
+  }
+
+  void _fireNearby(AsyncReduxAction<IsolateController, ParentIsolateState> action) {
+    try {
+      unawaited(
+        server.ref
+            .redux(parentIsolateProvider)
+            .dispatchAsync(action)
+            .then<void>(
+              (_) {},
+              onError: (Object error, StackTrace stackTrace) {
+                _logger.warning('Nearby receive action failed: $error');
+              },
+            ),
+      );
+    } catch (e) {
+      _logger.warning('Nearby receive action could not be dispatched: $e');
+    }
+  }
+
+  /// Clears controller-local nearby state after the HTTP server stopped. The
+  /// nearby runtime itself is invalidated by the isolate layer.
+  void onServerStopped() {
+    _nearbyCompletion.flushAll();
+    _nearbyBySession.clear();
+    _nearbySessionIds.clear();
+    NearbyReceivePrepareTracker.reset();
+  }
 
   /// A device registered itself on this server.
   Future<void> onRegister(HttpServerRegisterEvent event) async {
@@ -78,6 +145,8 @@ class ReceiveController {
     final destinationDir = settings.destination ?? await getDefaultDestinationDirectory();
     final cacheDir = await getCacheDirectory();
     final sessionId = event.sessionId;
+    final nearbyIngress = parseNearbyIngress(event.ingress);
+    final isNearby = nearbyIngress != null;
     final files = {
       for (final entry in event.files.entries) entry.key: entry.value.toDart(),
     };
@@ -87,9 +156,18 @@ class ReceiveController {
     // self-reported one). It is null for an anonymous sender (e.g. a browser on the
     // receive-via-link page), which must never be treated as a favorite.
     final senderFingerprint = event.senderFingerprint;
-    final senderFavorite = senderFingerprint == null
+    final verifiedSenderFingerprint = senderFingerprint ?? nearbyIngress?.peerFingerprint;
+    final senderFavorite = verifiedSenderFingerprint == null
         ? null
-        : server.ref.read(favoritesProvider).firstWhereOrNull((e) => e.fingerprint == senderFingerprint);
+        : server.ref.read(favoritesProvider).firstWhereOrNull((e) => e.fingerprint == verifiedSenderFingerprint);
+
+    if (nearbyIngress != null) {
+      _nearbyBySession[sessionId] = nearbyIngress;
+      _nearbySessionIds.add(sessionId);
+      // The sender reached this server through the committed nearby lease:
+      // stop the bridge's wait-for-prepare deadline for this attempt.
+      NearbyReceivePrepareTracker.markPrepared(nearbyIngress.attemptId);
+    }
 
     _logger.info('Session Id: $sessionId');
     _logger.info('Destination Directory: $destinationDir');
@@ -99,7 +177,15 @@ class ReceiveController {
         session: ReceiveSessionState(
           sessionId: sessionId,
           status: SessionStatus.waiting,
-          sender: event.info.toDevice(event.ip, withChannel: false).copyWith(fingerprint: senderFingerprint ?? ''),
+          sender:
+              (nearbyIngress == null
+                      ? event.info.toDevice(event.ip, withChannel: false)
+                      : nearbySenderDevice(
+                          info: event.info,
+                          senderFingerprint: senderFingerprint,
+                          peerFingerprint: nearbyIngress.peerFingerprint,
+                        ))
+                  .copyWith(fingerprint: verifiedSenderFingerprint ?? ''),
           senderAlias: senderFavorite?.alias ?? event.info.alias,
           files: {
             for (final file in files.values)
@@ -129,15 +215,14 @@ class ReceiveController {
           statuses: {for (final file in files.values) file.id: FileStatus.queue},
         );
 
-    bool quickSave = settings.quickSave && server.getState().session?.isMessageRequest != true;
-    final quickSaveFromFavorites = settings.quickSaveFromFavorites && server.getState().session?.isMessageRequest != true;
-    if (quickSaveFromFavorites && senderFavorite != null) {
-      quickSave = true;
-    }
-    if (server.getState().webUpload && settings.receiveViaLinkAutoAccept && server.getState().session?.isMessageRequest != true) {
-      // The upload page (receive via link) is being served and requests should be accepted automatically.
-      quickSave = true;
-    }
+    final isMessageRequest = server.getState().session?.isMessageRequest == true;
+    final bool quickSave = resolveReceiveAutoAccept(
+      isNearby: isNearby,
+      quickSaveEnabled: settings.quickSave && !isMessageRequest,
+      quickSaveFromFavoritesEnabled: settings.quickSaveFromFavorites && !isMessageRequest,
+      senderIsFavorite: senderFavorite != null,
+      webUploadAutoAccept: server.getState().webUpload && settings.receiveViaLinkAutoAccept && !isMessageRequest,
+    );
 
     if (quickSave) {
       // Push before accepting: the permission request in [acceptFileRequest] may block for a while.
@@ -410,18 +495,28 @@ class ReceiveController {
           ),
         ),
       );
+      if (!hasError) {
+        // Nearby sessions keep their route alive for a bounded grace period
+        // after the last file completed so the final response reaches the
+        // sender before the lease is released (F11).
+        _finishNearbyReceive(session.sessionId);
+      }
       final settings = server.ref.read(settingsProvider);
       // Only auto-close fully successful sessions: a failed file may still be
       // retried by the sender (e.g. after a checksum mismatch), which requires
       // the session to stay open.
-      bool quickSave = settings.quickSave && !hasError && server.getState().session?.isMessageRequest != true;
-      final quickSaveFromFavorites = settings.quickSaveFromFavorites && !hasError && server.getState().session?.isMessageRequest != true;
-      if (quickSaveFromFavorites && session.sender.fingerprint.isNotEmpty) {
-        final bool isFavorite = server.ref.read(favoritesProvider).any((e) => e.fingerprint == session.sender.fingerprint);
-        if (isFavorite) {
-          quickSave = true;
-        }
-      }
+      final isMessageRequest = server.getState().session?.isMessageRequest == true;
+      final senderIsFavorite =
+          session.sender.fingerprint.isNotEmpty && server.ref.read(favoritesProvider).any((e) => e.fingerprint == session.sender.fingerprint);
+      final quickSave = resolveReceiveAutoAccept(
+        isNearby: isNearbySession(session.sessionId),
+        quickSaveEnabled: settings.quickSave && !hasError && !isMessageRequest,
+        quickSaveFromFavoritesEnabled: settings.quickSaveFromFavorites && !hasError && !isMessageRequest,
+        senderIsFavorite: senderIsFavorite,
+        // The upload page auto accept only applies to the prepare-upload
+        // decision; LAN sessions keep their previous behavior here.
+        webUploadAutoAccept: false,
+      );
       if (quickSave) {
         // close the session **after** the response has been sent
         Future.delayed(Duration.zero, () {
@@ -449,6 +544,12 @@ class ReceiveController {
 
   /// An upload session ended on the Rust server.
   void onSessionEnd(HttpServerSessionEndEvent event) {
+    // `finished` is the normal end after the last file; give the final HTTP
+    // response time to leave. Cancellations clean up immediately.
+    _finishNearbyReceive(
+      event.sessionId,
+      immediate: event.reason != SessionEndReasonV2.finished,
+    );
     final receiveSession = server.getStateOrNull()?.session;
     if (receiveSession == null || receiveSession.sessionId != event.sessionId) {
       return;
@@ -467,9 +568,11 @@ class ReceiveController {
   void onPrepareUploadAborted(HttpServerPrepareUploadAbortedEvent event) {
     final receiveSession = server.getStateOrNull()?.session;
     if (receiveSession == null || receiveSession.sessionId != event.sessionId || receiveSession.status != SessionStatus.waiting) {
+      _finishNearbyReceive(event.sessionId, immediate: true);
       return;
     }
 
+    _finishNearbyReceive(event.sessionId, immediate: true);
     _cancelBySender(server);
   }
 
@@ -477,12 +580,41 @@ class ReceiveController {
   /// *sending* to it.
   void onCancelReceived(HttpServerCancelReceivedEvent event) {
     final sendSessions = server.ref.read(sendProvider);
-    final selectedSession = sendSessions.values.firstWhereOrNull((s) => s.remoteSessionId == event.sessionId);
+    final sendNotifier = server.ref.notifier(sendProvider);
+    final nearbyIngress = parseNearbyIngress(event.ingress);
+    final selectedSession = sendSessions.values.firstWhereOrNull((session) {
+      final nearbyTarget = sendNotifier.nearbyTargetFor(session.sessionId);
+      if (nearbyIngress != null) {
+        return matchesNearbyReverseCancel(
+          nearbyTarget: nearbyTarget,
+          remoteSessionId: session.remoteSessionId,
+          eventSessionId: event.sessionId,
+          attemptId: nearbyIngress.attemptId,
+          pathEpoch: nearbyIngress.pathEpoch,
+          peerFingerprint: nearbyIngress.peerFingerprint,
+          leaseId: nearbyIngress.leaseId,
+        );
+      }
+      if (session.remoteSessionId != event.sessionId) {
+        return false;
+      }
+      return matchesLanReverseCancel(
+        remoteSessionId: session.remoteSessionId,
+        targetIp: session.target.ip,
+        isNearbySession: nearbyTarget != null,
+        eventSessionId: event.sessionId,
+        eventIp: event.ip,
+      );
+    });
     if (selectedSession == null) {
       return;
     }
 
-    if (selectedSession.target.ip != event.ip) {
+    if (nearbyIngress != null && selectedSession.remoteSessionId == null) {
+      // The prepare-upload response has not reached the sender yet. Cache the
+      // reverse cancel against the pending session; send_provider applies it
+      // as soon as the remote session id is known.
+      sendNotifier.cacheNearbyReverseCancel(selectedSession.sessionId, event.sessionId);
       return;
     }
 
@@ -490,11 +622,7 @@ class ReceiveController {
       return;
     }
 
-    server.ref
-        .notifier(sendProvider)
-        .cancelSessionByReceiver(
-          selectedSession.sessionId,
-        );
+    sendNotifier.cancelSessionByReceiver(selectedSession.sessionId);
   }
 
   /// Another application instance requested the running application to show itself.
@@ -653,24 +781,38 @@ class ReceiveController {
       return;
     }
 
+    final nearbyIngress = _nearbyBySession[session.sessionId];
+
     // fail further uploads
     server.ref.redux(parentIsolateProvider).dispatch(IsolateHttpServerCancelSessionAction(sessionId: session.sessionId));
 
     // notify sender
-    final target = session.sender;
-    try {
-      server.ref
-          .read(httpProvider)
-          .pinnedTo(target.fingerprint)
-          // ignore: unawaited_futures
-          .cancel(
-            protocol: target.getProtocolType(),
-            ip: target.ip!,
-            port: target.port,
-            sessionId: session.sessionId,
-          );
-    } catch (e) {
-      _logger.warning('Failed to notify sender', e);
+    if (nearbyIngress != null) {
+      try {
+        await server.ref
+            .redux(parentIsolateProvider)
+            .dispatchAsync(
+              IsolateNearbyDirectViaCancelAction(leaseId: nearbyIngress.leaseId, sessionId: session.sessionId),
+            );
+      } catch (e) {
+        _logger.warning('Failed to notify nearby sender', e);
+      }
+    } else {
+      final target = session.sender;
+      try {
+        server.ref
+            .read(httpProvider)
+            .pinnedTo(target.fingerprint)
+            // ignore: unawaited_futures
+            .cancel(
+              protocol: target.getProtocolType(),
+              ip: target.ip!,
+              port: target.port,
+              sessionId: session.sessionId,
+            );
+      } catch (e) {
+        _logger.warning('Failed to notify sender', e);
+      }
     }
 
     closeSession();
@@ -682,6 +824,9 @@ class ReceiveController {
       return;
     }
 
+    _finishNearbyReceive(sessionId, immediate: true);
+    _nearbyBySession.remove(sessionId);
+    _nearbySessionIds.remove(sessionId);
     TransferNotification.stop(sessionId);
 
     server.setState(

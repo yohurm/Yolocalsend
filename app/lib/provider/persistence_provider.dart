@@ -9,6 +9,7 @@ import 'package:localsend_app/model/persistence/color_mode.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/model/persistence/quick_save_mode.dart';
 import 'package:localsend_app/model/persistence/receive_history_entry.dart';
+import 'package:localsend_app/model/persistence/trusted_nearby_peer.dart';
 import 'package:localsend_app/model/send_mode.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
 import 'package:localsend_app/util/alias_generator.dart';
@@ -57,6 +58,9 @@ const _receiveHistory = 'ls_receive_history';
 
 // Favorites
 const _favorites = 'ls_favorites';
+
+// Nearby trusted peers (explicitly remembered certificate fingerprints)
+const _nearbyTrustedPeers = 'ls_nearby_trusted_peers';
 
 // App Window Offset and Size info
 const _windowOffsetX = 'ls_window_offset_x';
@@ -273,6 +277,27 @@ class PersistenceService {
   Future<void> setFavorites(List<FavoriteDevice> entries) async {
     final favoritesRaw = entries.map((entry) => jsonEncode(entry.toJson())).toList();
     await _prefs.setStringList(_favorites, favoritesRaw);
+  }
+
+  List<TrustedNearbyPeer> getTrustedNearbyPeers() {
+    final peersRaw = _prefs.getStringList(_nearbyTrustedPeers) ?? const [];
+    final result = <TrustedNearbyPeer>[];
+    for (final entry in peersRaw) {
+      try {
+        final decoded = jsonDecode(entry);
+        if (decoded is Map) {
+          result.add(TrustedNearbyPeer.fromJson(Map<String, dynamic>.from(decoded)));
+        }
+      } catch (e) {
+        _logger.warning('Ignoring invalid trusted nearby peer entry', e);
+      }
+    }
+    return result;
+  }
+
+  Future<void> setTrustedNearbyPeers(List<TrustedNearbyPeer> peers) async {
+    final peersRaw = peers.map((entry) => jsonEncode(entry.toJson())).toList();
+    await _prefs.setStringList(_nearbyTrustedPeers, peersRaw);
   }
 
   String getShowToken() {

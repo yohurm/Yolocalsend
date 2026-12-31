@@ -7,7 +7,9 @@ import 'package:localsend_app/model/state/server/server_state.dart';
 import 'package:localsend_app/model/state/server/web_share_state.dart';
 import 'package:localsend_app/provider/network/server/controller/receive_controller.dart';
 import 'package:localsend_app/provider/network/server/controller/send_controller.dart';
+import 'package:localsend_app/provider/network/server/nearby_server_health.dart';
 import 'package:localsend_app/provider/network/server/server_utils.dart';
+import 'package:localsend_app/provider/security_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/alias_generator.dart';
 import 'package:localsend_app/util/native/web_pages_loader.dart';
@@ -74,6 +76,10 @@ class ServerService extends Notifier<ServerState?> {
   late final _sendController = SendController(_serverUtils);
 
   StreamSubscription<HttpServerEvent>? _subscription;
+
+  /// Tracks whether the running server can serve nearby direct transfers and
+  /// forwards every transition to the nearby runtime (F16).
+  late final NearbyServerHealthManager _nearbyHealth = NearbyServerHealthManager(sink: _dispatchNearbyServerHealth);
 
   ServerService();
 
@@ -207,6 +213,10 @@ class ServerService extends Notifier<ServerState?> {
     } catch (e) {
       await subscription.cancel();
       _syncServerState(alias: alias, port: port, https: https, serverRunning: false, download: false);
+      _nearbyHealth.onStartFailed(
+        tls: https,
+        certificateHash: _currentCertificateHash(),
+      );
       _logger.warning('Failed to start server', e);
       rethrow;
     }
@@ -222,6 +232,11 @@ class ServerService extends Notifier<ServerState?> {
     );
 
     state = newServerState;
+    _nearbyHealth.onStarted(
+      tls: newServerState.https,
+      port: newServerState.port,
+      certificateHash: _currentCertificateHash(),
+    );
     _logger.info('Server started. (Port: $port, ${https ? 'HTTPS' : 'HTTP'} only)');
     return newServerState;
   }
@@ -231,8 +246,43 @@ class ServerService extends Notifier<ServerState?> {
     await _subscription?.cancel();
     _subscription = null;
     await ref.redux(parentIsolateProvider).dispatchAsync(IsolateHttpServerStopAction());
+    _receiveController.onServerStopped();
     state = null;
+    _nearbyHealth.onStopped(certificateHash: _currentCertificateHash());
     _logger.info('Server stopped.');
+  }
+
+  /// Called when the local certificate/key changed while the app is running.
+  ///
+  /// A running server keeps serving the previous certificate until it restarts,
+  /// so nearby direct transfers are invalidated immediately and the server is
+  /// restarted with the new identity. LAN behavior is unchanged afterwards.
+  Future<void> onSecurityContextChanged({
+    required String previousCertificateHash,
+    required String certificateHash,
+  }) async {
+    if (previousCertificateHash.trim().toUpperCase() == certificateHash.trim().toUpperCase()) {
+      return;
+    }
+    final stale = _nearbyHealth.onCertificateChanged(certificateHash: certificateHash);
+    if (!stale) {
+      return;
+    }
+    final current = state;
+    if (current == null) {
+      return;
+    }
+    _logger.info('Security context changed; restarting the server with the new certificate.');
+    try {
+      await restartServer(
+        alias: current.alias,
+        port: current.port,
+        https: current.https,
+        web: current.web,
+      );
+    } catch (e) {
+      _logger.warning('Failed to restart server after security context change', e);
+    }
   }
 
   Future<ServerState?> restartServerFromSettings() async {
@@ -448,5 +498,43 @@ class ServerService extends Notifier<ServerState?> {
             download: download,
           ),
         );
+  }
+
+  String _currentCertificateHash() {
+    try {
+      return ref.read(securityProvider).certificateHash;
+    } catch (_) {
+      try {
+        return ref.read(parentIsolateProvider).syncState.securityContext.certificateHash;
+      } catch (_) {
+        return '';
+      }
+    }
+  }
+
+  void _dispatchNearbyServerHealth(NearbyServerHealth health) {
+    try {
+      unawaited(
+        ref
+            .redux(parentIsolateProvider)
+            .dispatchAsync(
+              IsolateNearbyServerHealthAction(
+                healthy: health.healthy,
+                tls: health.tls,
+                port: health.port,
+                certificateHash: health.certificateHash,
+                v2Enabled: health.v2Enabled,
+              ),
+            )
+            .then<void>(
+              (_) {},
+              onError: (Object error, StackTrace stackTrace) {
+                _logger.fine('Dispatching nearby server health failed: $error');
+              },
+            ),
+      );
+    } catch (e) {
+      _logger.fine('Dispatching nearby server health failed: $e');
+    }
   }
 }

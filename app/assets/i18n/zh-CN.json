@@ -244,6 +244,160 @@
     "text": "文本",
     "question": "在另一台设备上显示的内容相同吗？"
   },
+  "nearby": {
+    "@info": "附近发现、核验与离线直传",
+    "remainingSeconds": "{seconds} 秒",
+    "failures": {
+      "unsupported": "此设备不支持该功能",
+      "busy": "另一项传输正在占用附近连接",
+      "timeout": "连接超时",
+      "permissionDenied": "缺少附近权限",
+      "disabled": "附近无线功能已关闭",
+      "identityMismatch": "设备身份不一致",
+      "noSharedPath": "没有共同的传输方式",
+      "linkFailed": "无法建立直连",
+      "bindFailed": "无法绑定直连",
+      "cancelled": "已取消",
+      "protocolError": "附近协议不兼容",
+      "networkUnavailable": "Wi-Fi 或蓝牙已关闭",
+      "rejected": "连接已被拒绝",
+      "systemNetworkUnavailable": "系统未提供可用网络"
+    },
+    "capabilities": {
+      "bleAdvertise": "蓝牙广播",
+      "bleScan": "蓝牙扫描",
+      "gattServer": "蓝牙连接（接收）",
+      "gattClient": "蓝牙连接（发送）",
+      "awareControl": "Wi-Fi Aware 控制",
+      "awareData": "Wi-Fi Aware 传输",
+      "direct": "Wi-Fi Direct",
+      "appleP2p": "Apple 点对点",
+      "hostHotspot": "临时热点（创建）",
+      "joinHotspot": "临时热点（加入）",
+      "managedStream": "受管传输"
+    },
+    "requestPermissions": "请求权限",
+    "send": {
+      "lanDevices": "局域网可发送设备",
+      "nearbyCandidates": "附近候选",
+      "refresh": "刷新附近搜索",
+      "stop": "停止搜索",
+      "scanning": "正在搜索附近设备…",
+      "scanFinished": "搜索已结束，刷新可重新搜索。",
+      "scanStartFailed": "附近搜索无法启动",
+      "temporaryName": "附近设备 {marker}",
+      "marker": "标记 {marker}",
+      "sources": {
+        "ble": "蓝牙",
+        "aware": "Wi-Fi Aware",
+        "direct": "Wi-Fi Direct",
+        "appleP2p": "Apple 点对点"
+      },
+      "roles": {
+        "send": "可发送",
+        "receive": "可接收"
+      },
+      "paths": {
+        "lan": "局域网",
+        "aware": "Wi-Fi Aware",
+        "direct": "Wi-Fi Direct",
+        "appleP2p": "Apple 点对点",
+        "hotspot": "临时热点"
+      },
+      "availablePaths": "可用路径：{paths}",
+      "phases": {
+        "discovered": "已发现",
+        "controlConnecting": "正在连接…",
+        "verifying": "等待核验",
+        "linking": "正在建立直连…",
+        "binding": "正在绑定连接…",
+        "ready": "已就绪",
+        "failed": "失败"
+      },
+      "unavailableReasons": {
+        "localCannotSend": "此设备当前无法发送",
+        "notReceiving": "对方当前未开启接收",
+        "noDataPath": "已发现，但暂时没有可用的传输路径",
+        "localMissingPath": "与此设备没有共同的传输路径"
+      },
+      "connectingTitle": "正在连接 {name}",
+      "verifyingTitle": "等待核验",
+      "verifyingBody": "发送文件前，请比较两台设备上的图标。",
+      "verifyNow": "核验设备",
+      "localConfirmedWaiting": "本机已确认，等待对方",
+      "hotspotJoinPrompt": "请在系统提示中选择连接，临时网络可能无法上网",
+      "hotspotJoinHint": "如未看到系统提示，请返回本应用后重试。",
+      "cancelAttempt": "取消连接",
+      "readyTitle": "已连接 {name}",
+      "readyBody": "直连路径已就绪。",
+      "failureTitle": "无法连接",
+      "recoveryTitle": "恢复办法",
+      "retry": "重试",
+      "recovery": {
+        "unsupported": "请开启蓝牙或 Wi-Fi，或让两台设备连接到同一网络。",
+        "busy": "请等对方完成当前传输后再试。",
+        "timeout": "请让两台设备保持解锁并停留在附近页面，然后重试。",
+        "permissionDenied": "请在系统设置中允许附近权限，然后重新搜索。",
+        "disabled": "请开启蓝牙和 Wi-Fi 后重试。",
+        "identityMismatch": "为安全起见已停止连接。请重新确认设备后再试。",
+        "noSharedPath": "请在两台设备上开启蓝牙或 Wi-Fi，或连接到同一 Wi-Fi。",
+        "linkFailed": "请靠近一些后重试，或让两台设备连接同一 Wi-Fi。",
+        "bindFailed": "请重试；若仍失败，请让两台设备重新连接同一 Wi-Fi。",
+        "cancelled": "重新选择设备即可发起新的尝试。",
+        "protocolError": "请将两台设备更新到兼容的应用版本。",
+        "networkUnavailable": "请开启 Wi-Fi 后重试。",
+        "rejected": "重新选择设备即可发起新的尝试。",
+        "systemNetworkUnavailable": "请在系统提示中重新选择临时网络，或取消后重试。"
+      }
+    },
+    "receive": {
+      "title": "对附近设备可见",
+      "turnOn": "开启",
+      "turnOff": "关闭",
+      "extend": "续开",
+      "extendHint": "附近设备最多可在 {seconds} 秒内发现这台设备。",
+      "visibleExpired": "附近可见时间已结束",
+      "marker": "临时标记：{marker}",
+      "markerUnavailable": "临时标记即将出现",
+      "status": {
+        "idle": "附近设备不可见",
+        "advertising": "等待附近设备请求",
+        "connecting": "附近设备正在连接",
+        "verifying": "附近设备等待核验",
+        "connected": "附近设备已连接",
+        "transferring": "正在接收附近设备的文件"
+      },
+      "unavailableTitle": "附近接收不可用",
+      "advertiseStartFailed": "附近可见无法开启",
+      "verifyPrompt": "附近设备正在等待你核对核验图标。",
+      "openSettings": "打开设置",
+      "privacyNote": "仅显示临时标记，不会公开文件、名称或秘密。"
+    },
+    "trusted": {
+      "title": "已记住的附近设备",
+      "unnamed": "未命名设备",
+      "fingerprintPrefix": "指纹：{prefix}…",
+      "confirmedAt": "确认时间：{time}",
+      "revoke": "移除",
+      "revokeTitle": "移除此设备？",
+      "revokeContent": "下次连接时需要重新核验此设备。"
+    },
+    "verify": {
+      "title": "核验附近设备",
+      "subtitle": "请与另一台设备比较下面的图标。",
+      "attempt": "尝试标记 {marker}",
+      "icons": "图标",
+      "text": "文本",
+      "question": "在另一台设备上显示的内容相同吗？",
+      "confirm": "确认一致",
+      "reject": "不一致",
+      "remember": "记住此设备",
+      "rememberHint": "仅保存设备身份，方便下次连接。",
+      "waiting": "正在等待设备证书…",
+      "ignored": "忽略或超时的核验会自动结束此次尝试。",
+      "securityNote": "只有两边屏幕显示相同图标时才确认。"
+    }
+  },
   "receivePage": {
     "subTitle": {
       "one": "想要发送给你一个文件",

@@ -10,6 +10,8 @@ class MainFlutterWindow: NSWindow {
     // and call this channel, causing MissingPluginException if registration waits until then.
     let appDelegate = NSApplication.shared.delegate as! AppDelegate
     appDelegate.registerMethodChannel(binaryMessenger: flutterViewController.engine.binaryMessenger)
+    // Yolocalsend nearby wireless adapter (CoreBluetooth, Bonjour/P2P, managed streams).
+    NearbyPlugin.register(binaryMessenger: flutterViewController.engine.binaryMessenger)
 
     let windowFrame = self.frame
     self.contentViewController = flutterViewController

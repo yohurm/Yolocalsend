@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:localsend_app/model/cross_file.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/model/send_mode.dart';
+import 'package:localsend_app/model/state/nearby/nearby_ui_state.dart';
+import 'package:localsend_app/pages/nearby/nearby_verify_dialog.dart';
 import 'package:localsend_app/pages/progress_page.dart';
 import 'package:localsend_app/pages/send_page.dart';
 import 'package:localsend_app/pages/tabs/send_tab.dart';
@@ -10,6 +12,7 @@ import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
+import 'package:localsend_app/provider/network/nearby_provider.dart';
 import 'package:localsend_app/provider/network/scan_facade.dart';
 import 'package:localsend_app/provider/network/send_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
@@ -33,6 +36,15 @@ class SendTabVm {
   final Future<void> Function(BuildContext context, SendMode mode) onTapSendMode;
   final Future<void> Function(BuildContext context, Device device) onTapDevice;
   final Future<void> Function(BuildContext context, Device device) onTapDeviceMultiSend;
+  final NearbyUiState nearbyState;
+  final Future<void> Function() onRefreshNearby;
+  final Future<void> Function() onStopNearbyScan;
+  final Future<void> Function(NearbyUiCandidate candidate) onSelectNearbyCandidate;
+  final Future<void> Function() onCancelNearbyAttempt;
+  final Future<void> Function() onRetryNearbyAttempt;
+  final Future<void> Function(BuildContext context) onOpenNearbyVerification;
+  final Future<void> Function() onOpenNearbySettings;
+  final Future<void> Function() onRequestNearbyPermissions;
 
   const SendTabVm({
     required this.sendMode,
@@ -45,6 +57,15 @@ class SendTabVm {
     required this.onTapSendMode,
     required this.onTapDevice,
     required this.onTapDeviceMultiSend,
+    required this.nearbyState,
+    required this.onRefreshNearby,
+    required this.onStopNearbyScan,
+    required this.onSelectNearbyCandidate,
+    required this.onCancelNearbyAttempt,
+    required this.onRetryNearbyAttempt,
+    required this.onOpenNearbyVerification,
+    required this.onOpenNearbySettings,
+    required this.onRequestNearbyPermissions,
   });
 }
 
@@ -54,6 +75,7 @@ final sendTabVmProvider = ViewProvider((ref) {
   final localIps = ref.watch(localIpProvider).localIps;
   final nearbyDevices = ref.watch(nearbyDevicesProvider).allDevices.values;
   final favoriteDevices = ref.watch(favoritesProvider);
+  final nearbyState = ref.watch(nearbyProvider);
 
   return SendTabVm(
     sendMode: sendMode,
@@ -61,6 +83,28 @@ final sendTabVmProvider = ViewProvider((ref) {
     localIps: localIps,
     nearbyDevices: nearbyDevices,
     favoriteDevices: favoriteDevices,
+    nearbyState: nearbyState,
+    onRefreshNearby: () => ref.notifier(nearbyProvider).refreshScan(),
+    onStopNearbyScan: () => ref.notifier(nearbyProvider).stopScan(),
+    onSelectNearbyCandidate: (candidate) => ref.notifier(nearbyProvider).selectCandidate(candidate),
+    onCancelNearbyAttempt: () => ref.notifier(nearbyProvider).cancelAttempt(),
+    onRetryNearbyAttempt: () => ref.notifier(nearbyProvider).retryCurrentAttempt(),
+    onOpenNearbyVerification: (context) async {
+      final current = ref.read(nearbyProvider);
+      final attempt = current.attempt;
+      final peerFingerprint = attempt?.peerFingerprint;
+      if (attempt == null || peerFingerprint == null || peerFingerprint.isEmpty || !context.mounted) {
+        return;
+      }
+      await showNearbyVerificationDialogForAttempt(
+        context,
+        attemptId: attempt.attemptId,
+        peerFingerprint: peerFingerprint,
+        marker: attempt.marker,
+      );
+    },
+    onOpenNearbySettings: () => ref.notifier(nearbyProvider).openSettings(),
+    onRequestNearbyPermissions: () => ref.notifier(nearbyProvider).requestPermissions(capabilities: kNearbySendRequestCapabilities),
     onTapAddress: (context) async {
       var files = ref.read(selectedSendingFilesProvider);
       if (files.isEmpty) {
@@ -221,14 +265,27 @@ final sendTabVmProvider = ViewProvider((ref) {
 });
 
 class SendTabInitAction extends AsyncGlobalAction {
-  final BuildContext context;
+  final BuildContext? context;
+  final bool triggerNearbyScan;
+  final bool triggerLanScanWhenEmpty;
 
-  SendTabInitAction(this.context);
+  SendTabInitAction(
+    this.context, {
+    this.triggerNearbyScan = true,
+    this.triggerLanScanWhenEmpty = true,
+  });
 
   @override
   Future<void> reduce() async {
+    if (triggerNearbyScan) {
+      // Nearby discovery is independent of LAN devices: it starts even when
+      // LAN devices are already present and does not wait for their scan.
+      final nearby = ref.notifier(nearbyProvider);
+      await nearby.refreshPlatformStatus();
+      await nearby.startScan();
+    }
     final devices = ref.read(nearbyDevicesProvider).devices;
-    if (devices.isEmpty) {
+    if (triggerLanScanWhenEmpty && devices.isEmpty) {
       await dispatchAsync(StartSmartScan());
     }
   }

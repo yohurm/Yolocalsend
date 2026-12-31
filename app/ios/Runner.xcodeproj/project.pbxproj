@@ -19,6 +19,12 @@
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		97C147011CF9000F007C117D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		E90D52B8096B253F54908565 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0628E22A788D91D99A60B3EB /* Pods_Runner.framework */; };
+		A2F1C0DE0000000000000101 /* NearbyProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F1C0DE0000000000000111 /* NearbyProtocol.swift */; };
+		A2F1C0DE0000000000000102 /* NearbyBluetooth.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F1C0DE0000000000000112 /* NearbyBluetooth.swift */; };
+		A2F1C0DE0000000000000103 /* NearbyBonjour.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F1C0DE0000000000000113 /* NearbyBonjour.swift */; };
+		A2F1C0DE0000000000000104 /* NearbyHotspot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F1C0DE0000000000000114 /* NearbyHotspot.swift */; };
+		A2F1C0DE0000000000000105 /* NearbyAware.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F1C0DE0000000000000115 /* NearbyAware.swift */; };
+		A2F1C0DE0000000000000106 /* NearbyPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2F1C0DE0000000000000116 /* NearbyPlugin.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -85,6 +91,12 @@
 		A2BF1CF158EF83DE50B03565 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
 		B97818B16CFBA751581F52D0 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		E27045CC3CCE78EFE26BEAA2 /* Pods-ShareExtension.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ShareExtension.debug.xcconfig"; path = "Target Support Files/Pods-ShareExtension/Pods-ShareExtension.debug.xcconfig"; sourceTree = "<group>"; };
+		A2F1C0DE0000000000000111 /* NearbyProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyProtocol.swift; sourceTree = "<group>"; };
+		A2F1C0DE0000000000000112 /* NearbyBluetooth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyBluetooth.swift; sourceTree = "<group>"; };
+		A2F1C0DE0000000000000113 /* NearbyBonjour.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyBonjour.swift; sourceTree = "<group>"; };
+		A2F1C0DE0000000000000114 /* NearbyHotspot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyHotspot.swift; sourceTree = "<group>"; };
+		A2F1C0DE0000000000000115 /* NearbyAware.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyAware.swift; sourceTree = "<group>"; };
+		A2F1C0DE0000000000000116 /* NearbyPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyPlugin.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -177,6 +189,12 @@
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				841A12B829EC22BD00B99343 /* LocalNetworkAuthorization.swift */,
+				A2F1C0DE0000000000000111 /* NearbyProtocol.swift */,
+				A2F1C0DE0000000000000112 /* NearbyBluetooth.swift */,
+				A2F1C0DE0000000000000113 /* NearbyBonjour.swift */,
+				A2F1C0DE0000000000000114 /* NearbyHotspot.swift */,
+				A2F1C0DE0000000000000115 /* NearbyAware.swift */,
+				A2F1C0DE0000000000000116 /* NearbyPlugin.swift */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -423,6 +441,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */,
+				A2F1C0DE0000000000000101 /* NearbyProtocol.swift in Sources */,
+				A2F1C0DE0000000000000102 /* NearbyBluetooth.swift in Sources */,
+				A2F1C0DE0000000000000103 /* NearbyBonjour.swift in Sources */,
+				A2F1C0DE0000000000000104 /* NearbyHotspot.swift in Sources */,
+				A2F1C0DE0000000000000105 /* NearbyAware.swift in Sources */,
+				A2F1C0DE0000000000000106 /* NearbyPlugin.swift in Sources */,
 				1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

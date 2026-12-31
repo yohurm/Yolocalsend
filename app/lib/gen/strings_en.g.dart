@@ -57,6 +57,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$selectedFilesPage$en selectedFilesPage = Translations$selectedFilesPage$en.internal(_root);
   late final Translations$deviceDetailsPage$en deviceDetailsPage = Translations$deviceDetailsPage$en.internal(_root);
   late final Translations$verifyPage$en verifyPage = Translations$verifyPage$en.internal(_root);
+  late final Translations$nearby$en nearby = Translations$nearby$en.internal(_root);
   late final Translations$receivePage$en receivePage = Translations$receivePage$en.internal(_root);
   late final Translations$receiveOptionsPage$en receiveOptionsPage = Translations$receiveOptionsPage$en.internal(_root);
   late final Translations$sendPage$en sendPage = Translations$sendPage$en.internal(_root);
@@ -428,6 +429,29 @@ class Translations$verifyPage$en {
 
   /// en: 'Does it look the same on the other device?'
   String get question => 'Does it look the same on the other device?';
+}
+
+// Path: nearby
+class Translations$nearby$en {
+  Translations$nearby$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: '{seconds}s'
+  String remainingSeconds({required Object seconds}) => '${seconds}s';
+
+  late final Translations$nearby$failures$en failures = Translations$nearby$failures$en.internal(_root);
+  late final Translations$nearby$capabilities$en capabilities = Translations$nearby$capabilities$en.internal(_root);
+
+  /// en: 'Request permission'
+  String get requestPermissions => 'Request permission';
+
+  late final Translations$nearby$send$en send = Translations$nearby$send$en.internal(_root);
+  late final Translations$nearby$receive$en receive = Translations$nearby$receive$en.internal(_root);
+  late final Translations$nearby$trusted$en trusted = Translations$nearby$trusted$en.internal(_root);
+  late final Translations$nearby$verify$en verify = Translations$nearby$verify$en.internal(_root);
 }
 
 // Path: receivePage
@@ -1401,6 +1425,314 @@ class Translations$deviceDetailsPage$logs$en {
   String multicastInbound({required Object host}) => 'Announcement heard (${host})';
 }
 
+// Path: nearby.failures
+class Translations$nearby$failures$en {
+  Translations$nearby$failures$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Not supported on this device'
+  String get unsupported => 'Not supported on this device';
+
+  /// en: 'Another transfer is using the nearby connection'
+  String get busy => 'Another transfer is using the nearby connection';
+
+  /// en: 'The connection timed out'
+  String get timeout => 'The connection timed out';
+
+  /// en: 'Nearby permission is missing'
+  String get permissionDenied => 'Nearby permission is missing';
+
+  /// en: 'Nearby wireless features are disabled'
+  String get disabled => 'Nearby wireless features are disabled';
+
+  /// en: 'The device identity did not match'
+  String get identityMismatch => 'The device identity did not match';
+
+  /// en: 'No shared transfer method'
+  String get noSharedPath => 'No shared transfer method';
+
+  /// en: 'Could not establish a direct connection'
+  String get linkFailed => 'Could not establish a direct connection';
+
+  /// en: 'Could not bind the direct connection'
+  String get bindFailed => 'Could not bind the direct connection';
+
+  /// en: 'Cancelled'
+  String get cancelled => 'Cancelled';
+
+  /// en: 'Incompatible nearby protocol'
+  String get protocolError => 'Incompatible nearby protocol';
+
+  /// en: 'Wi-Fi or Bluetooth is turned off'
+  String get networkUnavailable => 'Wi-Fi or Bluetooth is turned off';
+
+  /// en: 'The connection was declined'
+  String get rejected => 'The connection was declined';
+
+  /// en: 'The system did not provide a usable network'
+  String get systemNetworkUnavailable => 'The system did not provide a usable network';
+}
+
+// Path: nearby.capabilities
+class Translations$nearby$capabilities$en {
+  Translations$nearby$capabilities$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Bluetooth advertising'
+  String get bleAdvertise => 'Bluetooth advertising';
+
+  /// en: 'Bluetooth scanning'
+  String get bleScan => 'Bluetooth scanning';
+
+  /// en: 'Bluetooth connection (receive)'
+  String get gattServer => 'Bluetooth connection (receive)';
+
+  /// en: 'Bluetooth connection (send)'
+  String get gattClient => 'Bluetooth connection (send)';
+
+  /// en: 'Wi-Fi Aware control'
+  String get awareControl => 'Wi-Fi Aware control';
+
+  /// en: 'Wi-Fi Aware transfer'
+  String get awareData => 'Wi-Fi Aware transfer';
+
+  /// en: 'Wi-Fi Direct'
+  String get direct => 'Wi-Fi Direct';
+
+  /// en: 'Apple peer-to-peer'
+  String get appleP2p => 'Apple peer-to-peer';
+
+  /// en: 'Temporary hotspot (host)'
+  String get hostHotspot => 'Temporary hotspot (host)';
+
+  /// en: 'Temporary hotspot (join)'
+  String get joinHotspot => 'Temporary hotspot (join)';
+
+  /// en: 'Managed transfer'
+  String get managedStream => 'Managed transfer';
+}
+
+// Path: nearby.send
+class Translations$nearby$send$en {
+  Translations$nearby$send$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Sendable LAN devices'
+  String get lanDevices => 'Sendable LAN devices';
+
+  /// en: 'Nearby candidates'
+  String get nearbyCandidates => 'Nearby candidates';
+
+  /// en: 'Refresh nearby search'
+  String get refresh => 'Refresh nearby search';
+
+  /// en: 'Stop search'
+  String get stop => 'Stop search';
+
+  /// en: 'Searching for nearby devices…'
+  String get scanning => 'Searching for nearby devices…';
+
+  /// en: 'Search finished. Refresh to search again.'
+  String get scanFinished => 'Search finished. Refresh to search again.';
+
+  /// en: 'Nearby search could not start'
+  String get scanStartFailed => 'Nearby search could not start';
+
+  /// en: 'Nearby device {marker}'
+  String temporaryName({required Object marker}) => 'Nearby device ${marker}';
+
+  /// en: 'Mark {marker}'
+  String marker({required Object marker}) => 'Mark ${marker}';
+
+  late final Translations$nearby$send$sources$en sources = Translations$nearby$send$sources$en.internal(_root);
+  late final Translations$nearby$send$roles$en roles = Translations$nearby$send$roles$en.internal(_root);
+  late final Translations$nearby$send$paths$en paths = Translations$nearby$send$paths$en.internal(_root);
+
+  /// en: 'Available: {paths}'
+  String availablePaths({required Object paths}) => 'Available: ${paths}';
+
+  late final Translations$nearby$send$phases$en phases = Translations$nearby$send$phases$en.internal(_root);
+  late final Translations$nearby$send$unavailableReasons$en unavailableReasons = Translations$nearby$send$unavailableReasons$en.internal(_root);
+
+  /// en: 'Connecting to {name}'
+  String connectingTitle({required Object name}) => 'Connecting to ${name}';
+
+  /// en: 'Waiting for verification'
+  String get verifyingTitle => 'Waiting for verification';
+
+  /// en: 'Compare the icons on both devices before sending files.'
+  String get verifyingBody => 'Compare the icons on both devices before sending files.';
+
+  /// en: 'Verify device'
+  String get verifyNow => 'Verify device';
+
+  /// en: 'Confirmed on this device, waiting for the other device'
+  String get localConfirmedWaiting => 'Confirmed on this device, waiting for the other device';
+
+  /// en: 'Choose the connection in the system prompt. The temporary network may not have internet access.'
+  String get hotspotJoinPrompt => 'Choose the connection in the system prompt. The temporary network may not have internet access.';
+
+  /// en: 'If no system prompt appears, return to the app and try again.'
+  String get hotspotJoinHint => 'If no system prompt appears, return to the app and try again.';
+
+  /// en: 'Cancel connection'
+  String get cancelAttempt => 'Cancel connection';
+
+  /// en: 'Connected to {name}'
+  String readyTitle({required Object name}) => 'Connected to ${name}';
+
+  /// en: 'The direct path is ready.'
+  String get readyBody => 'The direct path is ready.';
+
+  /// en: 'Could not connect'
+  String get failureTitle => 'Could not connect';
+
+  /// en: 'How to fix'
+  String get recoveryTitle => 'How to fix';
+
+  /// en: 'Try again'
+  String get retry => 'Try again';
+
+  late final Translations$nearby$send$recovery$en recovery = Translations$nearby$send$recovery$en.internal(_root);
+}
+
+// Path: nearby.receive
+class Translations$nearby$receive$en {
+  Translations$nearby$receive$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Visible to nearby devices'
+  String get title => 'Visible to nearby devices';
+
+  /// en: 'Turn on'
+  String get turnOn => 'Turn on';
+
+  /// en: 'Turn off'
+  String get turnOff => 'Turn off';
+
+  /// en: 'Extend'
+  String get extend => 'Extend';
+
+  /// en: 'Others can find this device for up to {seconds} seconds.'
+  String extendHint({required Object seconds}) => 'Others can find this device for up to ${seconds} seconds.';
+
+  /// en: 'Nearby visibility has ended'
+  String get visibleExpired => 'Nearby visibility has ended';
+
+  /// en: 'Temporary mark: {marker}'
+  String marker({required Object marker}) => 'Temporary mark: ${marker}';
+
+  /// en: 'Temporary mark will appear shortly'
+  String get markerUnavailable => 'Temporary mark will appear shortly';
+
+  late final Translations$nearby$receive$status$en status = Translations$nearby$receive$status$en.internal(_root);
+
+  /// en: 'Nearby receiving is unavailable'
+  String get unavailableTitle => 'Nearby receiving is unavailable';
+
+  /// en: 'Nearby visibility could not start'
+  String get advertiseStartFailed => 'Nearby visibility could not start';
+
+  /// en: 'A nearby device is waiting for you to compare the verification icons.'
+  String get verifyPrompt => 'A nearby device is waiting for you to compare the verification icons.';
+
+  /// en: 'Open settings'
+  String get openSettings => 'Open settings';
+
+  /// en: 'Only a temporary mark is shown; no files, names, or secrets are shared.'
+  String get privacyNote => 'Only a temporary mark is shown; no files, names, or secrets are shared.';
+}
+
+// Path: nearby.trusted
+class Translations$nearby$trusted$en {
+  Translations$nearby$trusted$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Remembered nearby devices'
+  String get title => 'Remembered nearby devices';
+
+  /// en: 'Unnamed device'
+  String get unnamed => 'Unnamed device';
+
+  /// en: 'Fingerprint: {prefix}…'
+  String fingerprintPrefix({required Object prefix}) => 'Fingerprint: ${prefix}…';
+
+  /// en: 'Confirmed: {time}'
+  String confirmedAt({required Object time}) => 'Confirmed: ${time}';
+
+  /// en: 'Forget'
+  String get revoke => 'Forget';
+
+  /// en: 'Forget this device?'
+  String get revokeTitle => 'Forget this device?';
+
+  /// en: 'The device will need to be verified again next time.'
+  String get revokeContent => 'The device will need to be verified again next time.';
+}
+
+// Path: nearby.verify
+class Translations$nearby$verify$en {
+  Translations$nearby$verify$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Verify nearby device'
+  String get title => 'Verify nearby device';
+
+  /// en: 'Compare the icons below with the other device.'
+  String get subtitle => 'Compare the icons below with the other device.';
+
+  /// en: 'Attempt mark {marker}'
+  String attempt({required Object marker}) => 'Attempt mark ${marker}';
+
+  /// en: 'Icons'
+  String get icons => 'Icons';
+
+  /// en: 'Text'
+  String get text => 'Text';
+
+  /// en: 'Does it look the same on the other device?'
+  String get question => 'Does it look the same on the other device?';
+
+  /// en: 'Matches'
+  String get confirm => 'Matches';
+
+  /// en: 'Does not match'
+  String get reject => 'Does not match';
+
+  /// en: 'Remember this device'
+  String get remember => 'Remember this device';
+
+  /// en: 'Only the device identity is saved for next time.'
+  String get rememberHint => 'Only the device identity is saved for next time.';
+
+  /// en: 'Waiting for the device certificate…'
+  String get waiting => 'Waiting for the device certificate…';
+
+  /// en: 'Ignored or timed out verifications end the attempt automatically.'
+  String get ignored => 'Ignored or timed out verifications end the attempt automatically.';
+
+  /// en: 'Never confirm unless both screens show the same icons.'
+  String get securityNote => 'Never confirm unless both screens show the same icons.';
+}
+
 // Path: progressPage.total
 class Translations$progressPage$total$en {
   Translations$progressPage$total$en.internal(this._root);
@@ -1941,6 +2273,195 @@ class Translations$settingsTab$network$networkOptions$en {
 
   /// en: 'Filtered'
   String get filtered => 'Filtered';
+}
+
+// Path: nearby.send.sources
+class Translations$nearby$send$sources$en {
+  Translations$nearby$send$sources$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Bluetooth'
+  String get ble => 'Bluetooth';
+
+  /// en: 'Wi-Fi Aware'
+  String get aware => 'Wi-Fi Aware';
+
+  /// en: 'Wi-Fi Direct'
+  String get direct => 'Wi-Fi Direct';
+
+  /// en: 'Apple peer-to-peer'
+  String get appleP2p => 'Apple peer-to-peer';
+}
+
+// Path: nearby.send.roles
+class Translations$nearby$send$roles$en {
+  Translations$nearby$send$roles$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Can send'
+  String get send => 'Can send';
+
+  /// en: 'Can receive'
+  String get receive => 'Can receive';
+}
+
+// Path: nearby.send.paths
+class Translations$nearby$send$paths$en {
+  Translations$nearby$send$paths$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'LAN'
+  String get lan => 'LAN';
+
+  /// en: 'Wi-Fi Aware'
+  String get aware => 'Wi-Fi Aware';
+
+  /// en: 'Wi-Fi Direct'
+  String get direct => 'Wi-Fi Direct';
+
+  /// en: 'Apple P2P'
+  String get appleP2p => 'Apple P2P';
+
+  /// en: 'Temporary hotspot'
+  String get hotspot => 'Temporary hotspot';
+}
+
+// Path: nearby.send.phases
+class Translations$nearby$send$phases$en {
+  Translations$nearby$send$phases$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Discovered'
+  String get discovered => 'Discovered';
+
+  /// en: 'Connecting…'
+  String get controlConnecting => 'Connecting…';
+
+  /// en: 'Waiting for verification'
+  String get verifying => 'Waiting for verification';
+
+  /// en: 'Setting up a direct link…'
+  String get linking => 'Setting up a direct link…';
+
+  /// en: 'Binding the connection…'
+  String get binding => 'Binding the connection…';
+
+  /// en: 'Ready'
+  String get ready => 'Ready';
+
+  /// en: 'Failed'
+  String get failed => 'Failed';
+}
+
+// Path: nearby.send.unavailableReasons
+class Translations$nearby$send$unavailableReasons$en {
+  Translations$nearby$send$unavailableReasons$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Sending is not available on this device'
+  String get localCannotSend => 'Sending is not available on this device';
+
+  /// en: 'This device is not receiving files right now'
+  String get notReceiving => 'This device is not receiving files right now';
+
+  /// en: 'Found, but no transfer path is available yet'
+  String get noDataPath => 'Found, but no transfer path is available yet';
+
+  /// en: 'No shared transfer path with this device'
+  String get localMissingPath => 'No shared transfer path with this device';
+}
+
+// Path: nearby.send.recovery
+class Translations$nearby$send$recovery$en {
+  Translations$nearby$send$recovery$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Turn on Bluetooth or Wi-Fi, or connect both devices to the same network.'
+  String get unsupported => 'Turn on Bluetooth or Wi-Fi, or connect both devices to the same network.';
+
+  /// en: 'Wait for the other device to finish its current transfer, then try again.'
+  String get busy => 'Wait for the other device to finish its current transfer, then try again.';
+
+  /// en: 'Keep both devices unlocked on the nearby page and try again.'
+  String get timeout => 'Keep both devices unlocked on the nearby page and try again.';
+
+  /// en: 'Allow the nearby permissions in system settings, then search again.'
+  String get permissionDenied => 'Allow the nearby permissions in system settings, then search again.';
+
+  /// en: 'Turn on Bluetooth and Wi-Fi, then try again.'
+  String get disabled => 'Turn on Bluetooth and Wi-Fi, then try again.';
+
+  /// en: 'The connection was stopped for safety. Check the device again before retrying.'
+  String get identityMismatch => 'The connection was stopped for safety. Check the device again before retrying.';
+
+  /// en: 'Turn on Bluetooth or Wi-Fi on both devices, or join the same Wi-Fi network.'
+  String get noSharedPath => 'Turn on Bluetooth or Wi-Fi on both devices, or join the same Wi-Fi network.';
+
+  /// en: 'Move the devices closer and try again, or connect both to the same Wi-Fi network.'
+  String get linkFailed => 'Move the devices closer and try again, or connect both to the same Wi-Fi network.';
+
+  /// en: 'Try again. If it keeps failing, reconnect both devices to the same Wi-Fi network.'
+  String get bindFailed => 'Try again. If it keeps failing, reconnect both devices to the same Wi-Fi network.';
+
+  /// en: 'Select the device again to start a new attempt.'
+  String get cancelled => 'Select the device again to start a new attempt.';
+
+  /// en: 'Update both devices to a compatible app version.'
+  String get protocolError => 'Update both devices to a compatible app version.';
+
+  /// en: 'Turn on Wi-Fi and try again.'
+  String get networkUnavailable => 'Turn on Wi-Fi and try again.';
+
+  /// en: 'Select the device again to start a new attempt.'
+  String get rejected => 'Select the device again to start a new attempt.';
+
+  /// en: 'Choose the temporary network in the system prompt, or cancel and try again.'
+  String get systemNetworkUnavailable => 'Choose the temporary network in the system prompt, or cancel and try again.';
+}
+
+// Path: nearby.receive.status
+class Translations$nearby$receive$status$en {
+  Translations$nearby$receive$status$en.internal(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// en: 'Not visible to nearby devices'
+  String get idle => 'Not visible to nearby devices';
+
+  /// en: 'Waiting for nearby requests'
+  String get advertising => 'Waiting for nearby requests';
+
+  /// en: 'A nearby device is connecting'
+  String get connecting => 'A nearby device is connecting';
+
+  /// en: 'A nearby device is waiting for verification'
+  String get verifying => 'A nearby device is waiting for verification';
+
+  /// en: 'A nearby device is connected'
+  String get connected => 'A nearby device is connected';
+
+  /// en: 'Receiving from a nearby device'
+  String get transferring => 'Receiving from a nearby device';
 }
 
 // Path: progressPage.total.title

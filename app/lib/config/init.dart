@@ -14,6 +14,8 @@ import 'package:localsend_app/pages/whats_new_page.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/app_arguments_provider.dart';
 import 'package:localsend_app/provider/device_info_provider.dart';
+import 'package:localsend_app/provider/network/nearby_actions.dart';
+import 'package:localsend_app/provider/network/nearby_bridge_provider.dart';
 import 'package:localsend_app/provider/network/nearby_devices_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/network/webrtc/signaling_provider.dart';
@@ -164,6 +166,7 @@ Future<RefenaContainer> preInit(List<String> args) async {
       tvProvider.overrideWithValue(await checkIfTv()),
       dynamicColorsProvider.overrideWithValue(dynamicColors),
       sleepProvider.overrideWithInitialState((ref) => startHidden),
+      nearbyActionsProvider.overrideWithBuilder((ref) => ref.read(nearbyBridgeProvider).actions),
     ],
     platformHint: RefenaScope.getPlatformHint(), // help Refena know the correct platform
   );
@@ -197,6 +200,14 @@ Future<RefenaContainer> preInit(List<String> args) async {
   );
 
   await container.redux(parentIsolateProvider).dispatchAsync(IsolateSetupAction());
+
+  // Subscribe to the single nearby runtime event stream once the isolates are
+  // running. The bridge also forwards the persisted trust set to the runtime.
+  try {
+    container.read(nearbyBridgeProvider);
+  } catch (e) {
+    _logger.warning('Starting nearby bridge failed: $e');
+  }
 
   return container;
 }

@@ -14,6 +14,7 @@ import 'package:localsend_app/provider/http_provider.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/util/message_preview.dart';
+import 'package:localsend_app/util/nearby/nearby_transfer_helpers.dart';
 import 'package:localsend_app/widget/dialogs/pin_dialog.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/device.dart';
@@ -24,6 +25,7 @@ import 'package:localsend_isolates/model/session_status.dart';
 import 'package:localsend_isolates/rust/api/cancel.dart' as rust_cancel;
 import 'package:localsend_isolates/rust/api/http.dart' as rust_http;
 import 'package:localsend_isolates/rust/api/model.dart' as rust_model;
+import 'package:localsend_isolates/rust/api/nearby.dart' as rust_nearby;
 import 'package:localsend_isolates/util/file_hash.dart';
 import 'package:localsend_isolates/util/rust.dart';
 import 'package:localsend_isolates/util/sleep.dart';
@@ -59,6 +61,57 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
   /// Session ID -> Cancel token
   final _prepareUploadCancelTokens = <String, rust_cancel.RsCancellationToken>{};
 
+  /// Committed nearby session targets. Never persisted: a nearby transfer and
+  /// its route lease only live for the process/session.
+  /// Session ID -> target
+  final _nearbyTargets = <String, NearbySessionTarget>{};
+
+  /// Attempt IDs for which the nearby coordinator has already been told that
+  /// the transfer session completed/cancelled/failed.
+  final _completedNearbyAttempts = <String>{};
+
+  /// Pending direct-cancel futures, awaited before the coordinator releases the
+  /// nearby lease so the v2 cancel is sent inside the original lease.
+  final _nearbyCancelFutures = <String, Future<void>>{};
+
+  /// Nearby sessions whose route lease has already been released after the
+  /// first send loop ended. File-level retries must not reuse that target.
+  final _releasedNearbySessions = <String>{};
+
+  /// Reverse cancels received through the nearby ingress while the prepare
+  /// response (and therefore `remoteSessionId`) is still pending.
+  /// Local session ID -> receiver session ID from the cancel event.
+  final _pendingNearbyReverseCancels = <String, String>{};
+
+  static const String _nearbyRouteReleasedMessage = 'The nearby route was released. Select the device again to retry.';
+
+  /// Returns the committed nearby target of [sessionId], or `null` for a LAN
+  /// session.
+  NearbySessionTarget? nearbyTargetFor(String sessionId) => _nearbyTargets[sessionId];
+
+  bool hasNearbySessionForAttempt(String attemptId) {
+    return _completedNearbyAttempts.contains(attemptId) || _nearbyTargets.values.any((target) => target.attemptId == attemptId);
+  }
+
+  /// Caches a reverse cancel that matched a nearby send session before its
+  /// prepare response supplied `remoteSessionId`.
+  void cacheNearbyReverseCancel(String sessionId, String remoteSessionId) {
+    final session = state[sessionId];
+    if (session == null || remoteSessionId.isEmpty) {
+      return;
+    }
+    if (session.remoteSessionId != null) {
+      if (session.remoteSessionId == remoteSessionId) {
+        cancelSessionByReceiver(sessionId);
+      }
+      return;
+    }
+    if (session.status != SessionStatus.sending && session.status != SessionStatus.waiting) {
+      return;
+    }
+    _pendingNearbyReverseCancels[sessionId] = remoteSessionId;
+  }
+
   @override
   Map<String, SendSessionState> init() {
     return {};
@@ -90,11 +143,66 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     required List<CrossFile> files,
     required bool background,
   }) async {
+    return _startSession(
+      target: target,
+      files: files,
+      background: background,
+      nearbyTarget: null,
+    );
+  }
+
+  /// Starts a send session whose file pipeline runs through a committed nearby
+  /// route lease instead of the LAN HTTP client.
+  Future<void> startNearbySession({
+    required NearbySessionTarget target,
+    required List<CrossFile> files,
+    required bool background,
+    String? alias,
+  }) {
+    return _startSession(
+      target: _deviceForNearbyTarget(target, alias: alias),
+      files: files,
+      background: background,
+      nearbyTarget: target,
+    );
+  }
+
+  Device _deviceForNearbyTarget(NearbySessionTarget target, {String? alias}) {
+    final trimmedAlias = alias?.trim();
+    return Device(
+      signalingId: null,
+      // Nearby targets have no LAN address and never fabricate one.
+      ip: null,
+      version: '',
+      port: target.remotePort ?? 0,
+      // The direct nearby transport is always mutual TLS / HTTPS.
+      https: true,
+      fingerprint: target.peerFingerprint,
+      alias: trimmedAlias == null || trimmedAlias.isEmpty ? '' : trimmedAlias,
+      deviceModel: null,
+      deviceType: DeviceType.desktop,
+      download: false,
+      channels: const [],
+    );
+  }
+
+  Future<void> _startSession({
+    required Device target,
+    required List<CrossFile> files,
+    required bool background,
+    required NearbySessionTarget? nearbyTarget,
+  }) async {
     // Pinned to the device the user picked, so the request is not sent at all
     // if someone else answers on that address.
-    final client = ref.read(httpProvider).pinnedTo(target.fingerprint);
+    // Nearby transfers never touch the LAN client.
+    final client = nearbyTarget == null ? ref.read(httpProvider).pinnedTo(target.fingerprint) : null;
     final sessionId = _uuid.v4();
     final createChecksums = ref.read(settingsProvider).createChecksums;
+    // A nearby target stays committed until the transfer is established or
+    // explicitly aborted. Failing before a receiver session exists must send
+    // an abort instead of a plain SessionCompleted (which the peer treats as
+    // success and leaves its committed receive session hanging).
+    var abortNearbyOnFailure = nearbyTarget != null;
 
     // The ids are assigned upfront, so the checksums calculated below
     // can be mapped back to the corresponding file.
@@ -151,190 +259,215 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
           statuses: {for (final f in selectedFiles) f.id: FileStatus.queue},
         );
 
-    if (!background) {
-      // ignore: use_build_context_synchronously, unawaited_futures
-      Routerino.context.push(
-        () => SendPage(showAppBar: false, closeSessionOnClose: true, sessionId: sessionId),
-        transition: RouterinoTransition.fade(),
-      );
+    if (nearbyTarget != null) {
+      _nearbyTargets[sessionId] = nearbyTarget;
+      _completedNearbyAttempts.remove(nearbyTarget.attemptId);
     }
 
-    // Calculate the checksums which are part of the request.
-    // The files are read and hashed in Rust, one file after another.
-    final hashes = <String, String>{};
-    if (createChecksums) {
-      final hashCancelToken = rust_cancel.createCancellationToken();
-      _hashCancelTokens[sessionId] = hashCancelToken;
-      try {
-        for (final (:id, :file) in selectedFiles) {
-          try {
-            hashes[id] = await calculateFileHash(
-              path: file.path,
-              bytes: file.bytes,
-              cancelToken: hashCancelToken,
-              onProgress: (bytes) {
-                if (state[sessionId] == null) {
-                  // session has been canceled while calculating the checksums
-                  return;
-                }
-                ref
-                    .notifier(fileTransferProvider)
-                    .setProgress(
-                      sessionId: sessionId,
-                      fileId: id,
-                      progress: file.size == 0 ? 1 : (bytes / file.size).clamp(0, 1),
-                    );
-              },
-            );
-          } catch (e) {
-            if (state[sessionId] != null) {
-              // Sending the checksum is optional, so a file that cannot be read
-              // here still gets a chance to be sent.
-              // Errors caused by the cancellation are not logged.
-              _logger.warning('Could not calculate the checksum of ${file.name}', e);
-            }
-          }
-
-          if (state[sessionId] == null) {
-            // session has been canceled while calculating the checksums
-            return;
-          }
-
-          // Also set for files whose hashing failed, so the progress bar stays
-          // consistent with the files that are left.
-          ref.notifier(fileTransferProvider).setProgress(sessionId: sessionId, fileId: id, progress: 1);
-          state = state.updateSession(
-            sessionId: sessionId,
-            state: (s) => s?.copyWith(hashedFileCount: s.hashedFileCount + 1),
-          );
-        }
-      } finally {
-        _hashCancelTokens.remove(sessionId);
-      }
-    }
-
-    final hashedState = state[sessionId];
-    if (hashedState == null) {
-      // session has been canceled while calculating the checksums
-      return;
-    }
-
-    final requestState = hashedState.copyWith(
-      files: hashedState.files.map(
-        (id, sendingFile) => MapEntry(id, sendingFile.copyWith(file: sendingFile.file.withHash(hashes[id]))),
-      ),
-    );
-    state = state.updateSession(
-      sessionId: sessionId,
-      state: (_) => requestState,
-    );
-
-    final originDevice = ref.read(deviceFullInfoProvider);
-    final requestDto = rust_model.PrepareUploadRequestDto(
-      info: rust_model.RegisterDto(
-        alias: originDevice.alias,
-        version: originDevice.version,
-        deviceModel: originDevice.deviceModel,
-        deviceType: originDevice.deviceType.toRust(),
-        token: originDevice.fingerprint,
-        port: originDevice.port,
-        protocol: originDevice.https ? rust_model.ProtocolType.https : rust_model.ProtocolType.http,
-        hasWebInterface: originDevice.download,
-      ),
-      files: {
-        for (final entry in requestState.files.entries) entry.key: entry.value.file.toRust(),
-      },
-    );
-
-    rust_http.PrepareUploadResult? response;
-    bool invalidPin;
-    bool pinFirstAttempt = true;
-
-    String? pin;
-    final prepareUploadCancelToken = rust_cancel.createCancellationToken();
-    _prepareUploadCancelTokens[sessionId] = prepareUploadCancelToken;
     try {
-      do {
-        invalidPin = false;
+      if (!background) {
+        // ignore: use_build_context_synchronously, unawaited_futures
+        Routerino.context.push(
+          () => SendPage(showAppBar: false, closeSessionOnClose: true, sessionId: sessionId),
+          transition: RouterinoTransition.fade(),
+        );
+      }
+
+      // Calculate the checksums which are part of the request.
+      // The files are read and hashed in Rust, one file after another.
+      final hashes = <String, String>{};
+      if (createChecksums) {
+        final hashCancelToken = rust_cancel.createCancellationToken();
+        _hashCancelTokens[sessionId] = hashCancelToken;
         try {
-          response = await client.prepareUpload(
-            protocol: target.getProtocolType(),
-            ip: target.ip!,
-            port: target.port,
-            payload: requestDto,
-            // The peer is already verified during the TLS handshake by the
-            // fingerprint the client is pinned to.
-            publicKey: null,
-            pin: pin,
-            cancelToken: prepareUploadCancelToken,
-          );
-          // Every answered request is reported: a failure observed in the
-          // meantime (e.g. while the PIN dialog was open) must be overwritten.
-          _reportOutbound(target);
-        } on rust_http.RsHttpClientError_StatusCode catch (e) {
-          // Declined, busy, wrong PIN, ...: the peer answered, so it was reached.
-          _reportOutbound(target);
-          switch (e.status) {
-            case 401:
-              invalidPin = true;
-
-              // wait until animation is finished
-              await sleepAsync(500);
-              if (state[sessionId] == null) {
-                // session has been canceled in the meantime
-                return;
+          for (final (:id, :file) in selectedFiles) {
+            try {
+              hashes[id] = await calculateFileHash(
+                path: file.path,
+                bytes: file.bytes,
+                cancelToken: hashCancelToken,
+                onProgress: (bytes) {
+                  if (state[sessionId] == null) {
+                    // session has been canceled while calculating the checksums
+                    return;
+                  }
+                  ref
+                      .notifier(fileTransferProvider)
+                      .setProgress(
+                        sessionId: sessionId,
+                        fileId: id,
+                        progress: file.size == 0 ? 1 : (bytes / file.size).clamp(0, 1),
+                      );
+                },
+              );
+            } catch (e) {
+              if (state[sessionId] != null) {
+                // Sending the checksum is optional, so a file that cannot be read
+                // here still gets a chance to be sent.
+                // Errors caused by the cancellation are not logged.
+                _logger.warning('Could not calculate the checksum of ${file.name}', e);
               }
+            }
 
-              pin = await showDialog<String>(
-                context: Routerino.context, // ignore: use_build_context_synchronously
-                builder: (_) => PinDialog(
-                  obscureText: true,
-                  showInvalidPin: !pinFirstAttempt,
-                ),
+            if (state[sessionId] == null) {
+              // session has been canceled while calculating the checksums
+              return;
+            }
+
+            // Also set for files whose hashing failed, so the progress bar stays
+            // consistent with the files that are left.
+            ref.notifier(fileTransferProvider).setProgress(sessionId: sessionId, fileId: id, progress: 1);
+            state = state.updateSession(
+              sessionId: sessionId,
+              state: (s) => s?.copyWith(hashedFileCount: s.hashedFileCount + 1),
+            );
+          }
+        } finally {
+          _hashCancelTokens.remove(sessionId);
+        }
+      }
+
+      final hashedState = state[sessionId];
+      if (hashedState == null) {
+        // session has been canceled while calculating the checksums
+        return;
+      }
+
+      final requestState = hashedState.copyWith(
+        files: hashedState.files.map(
+          (id, sendingFile) => MapEntry(id, sendingFile.copyWith(file: sendingFile.file.withHash(hashes[id]))),
+        ),
+      );
+      state = state.updateSession(
+        sessionId: sessionId,
+        state: (_) => requestState,
+      );
+
+      final originDevice = ref.read(deviceFullInfoProvider);
+      final requestDto = rust_model.PrepareUploadRequestDto(
+        info: rust_model.RegisterDto(
+          alias: originDevice.alias,
+          version: originDevice.version,
+          deviceModel: originDevice.deviceModel,
+          deviceType: originDevice.deviceType.toRust(),
+          token: originDevice.fingerprint,
+          port: originDevice.port,
+          protocol: originDevice.https ? rust_model.ProtocolType.https : rust_model.ProtocolType.http,
+          hasWebInterface: originDevice.download,
+        ),
+        files: {
+          for (final entry in requestState.files.entries) entry.key: entry.value.file.toRust(),
+        },
+      );
+
+      rust_http.PrepareUploadResult? response;
+      bool invalidPin;
+      bool pinFirstAttempt = true;
+
+      String? pin;
+      final prepareUploadCancelToken = rust_cancel.createCancellationToken();
+      _prepareUploadCancelTokens[sessionId] = prepareUploadCancelToken;
+      try {
+        if (nearbyTarget == null) {
+          do {
+            invalidPin = false;
+            try {
+              response = await client!.prepareUpload(
+                protocol: target.getProtocolType(),
+                ip: target.ip!,
+                port: target.port,
+                payload: requestDto,
+                // The peer is already verified during the TLS handshake by the
+                // fingerprint the client is pinned to.
+                publicKey: null,
+                pin: pin,
+                cancelToken: prepareUploadCancelToken,
               );
+              // Every answered request is reported: a failure observed in the
+              // meantime (e.g. while the PIN dialog was open) must be overwritten.
+              _reportOutbound(target);
+            } on rust_http.RsHttpClientError_StatusCode catch (e) {
+              // Declined, busy, wrong PIN, ...: the peer answered, so it was reached.
+              _reportOutbound(target);
+              switch (e.status) {
+                case 401:
+                  invalidPin = true;
 
-              pinFirstAttempt = false;
+                  // wait until animation is finished
+                  await sleepAsync(500);
+                  if (state[sessionId] == null) {
+                    // session has been canceled in the meantime
+                    return;
+                  }
 
-              if (state[sessionId] == null) {
-                // session has been canceled while the dialog was open
-                return;
+                  pin = await showDialog<String>(
+                    context: Routerino.context, // ignore: use_build_context_synchronously
+                    builder: (_) => PinDialog(
+                      obscureText: true,
+                      showInvalidPin: !pinFirstAttempt,
+                    ),
+                  );
+
+                  pinFirstAttempt = false;
+
+                  if (state[sessionId] == null) {
+                    // session has been canceled while the dialog was open
+                    return;
+                  }
+
+                  if (pin == null) {
+                    state = state.updateSession(
+                      sessionId: sessionId,
+                      state: (s) => s?.copyWith(
+                        status: SessionStatus.canceledBySender,
+                      ),
+                    );
+                    return;
+                  }
+                  break;
+                case 403:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.declined,
+                    ),
+                  );
+                  return;
+                case 409:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.recipientBusy,
+                    ),
+                  );
+                  return;
+                case 429:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.tooManyAttempts,
+                    ),
+                  );
+                  return;
+                default:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.finishedWithErrors,
+                      errorMessage: e.humanErrorMessage,
+                    ),
+                  );
+                  return;
               }
-
-              if (pin == null) {
-                state = state.updateSession(
-                  sessionId: sessionId,
-                  state: (s) => s?.copyWith(
-                    status: SessionStatus.canceledBySender,
-                  ),
-                );
-                return;
+            } catch (e) {
+              if (e is rust_http.RsHttpClientError_Unreachable) {
+                // Only a request without any response says that the address
+                // cannot be dialed; a canceled request does not.
+                _reportOutbound(target, error: e.field0);
+              } else if (e is rust_http.RsHttpClientError_Reqwest) {
+                // The peer answered, its response just could not be read.
+                _reportOutbound(target);
               }
-              break;
-            case 403:
-              state = state.updateSession(
-                sessionId: sessionId,
-                state: (s) => s?.copyWith(
-                  status: SessionStatus.declined,
-                ),
-              );
-              return;
-            case 409:
-              state = state.updateSession(
-                sessionId: sessionId,
-                state: (s) => s?.copyWith(
-                  status: SessionStatus.recipientBusy,
-                ),
-              );
-              return;
-            case 429:
-              state = state.updateSession(
-                sessionId: sessionId,
-                state: (s) => s?.copyWith(
-                  status: SessionStatus.tooManyAttempts,
-                ),
-              );
-              return;
-            default:
               state = state.updateSession(
                 sessionId: sessionId,
                 state: (s) => s?.copyWith(
@@ -343,16 +476,197 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
                 ),
               );
               return;
+            }
+          } while (invalidPin);
+        } else if (nearbyTarget.leaseId.isEmpty) {
+          state = state.updateSession(
+            sessionId: sessionId,
+            state: (s) => s?.copyWith(
+              status: SessionStatus.finishedWithErrors,
+              errorMessage: 'Invalid nearby route lease',
+            ),
+          );
+          return;
+        } else {
+          final payloadJson = encodeNearbyPrepareUploadPayload(requestDto);
+          try {
+            await ref
+                .redux(parentIsolateProvider)
+                .dispatchAsync(
+                  IsolateNearbyPrepareStartedAction(attemptId: nearbyTarget.attemptId),
+                );
+          } catch (e) {
+            if (state[sessionId] != null) {
+              state = state.updateSession(
+                sessionId: sessionId,
+                state: (s) => s?.copyWith(
+                  status: SessionStatus.finishedWithErrors,
+                  errorMessage: e.humanErrorMessage,
+                ),
+              );
+            }
+            return;
           }
+          do {
+            invalidPin = false;
+            try {
+              final direct = await rust_nearby.nearbyDirectPrepare(
+                leaseId: nearbyTarget.leaseId,
+                payloadJson: payloadJson,
+                pin: pin,
+                cancelToken: prepareUploadCancelToken,
+              );
+              switch (mapNearbyPrepareStatus(direct.statusCode)) {
+                case NearbyPrepareOutcome.ok:
+                  final parsed = parseNearbyPrepareResponse(direct.responseJson);
+                  response = rust_http.PrepareUploadResult(
+                    statusCode: 200,
+                    response: rust_model.PrepareUploadResponseDto(
+                      sessionId: parsed.sessionId,
+                      files: parsed.files,
+                    ),
+                  );
+                case NearbyPrepareOutcome.noContent:
+                  response = const rust_http.PrepareUploadResult(statusCode: 204);
+                case NearbyPrepareOutcome.invalidPin:
+                  invalidPin = true;
+
+                  // wait until animation is finished
+                  await sleepAsync(500);
+                  if (state[sessionId] == null) {
+                    return;
+                  }
+
+                  pin = await showDialog<String>(
+                    context: Routerino.context, // ignore: use_build_context_synchronously
+                    builder: (_) => PinDialog(
+                      obscureText: true,
+                      showInvalidPin: !pinFirstAttempt,
+                    ),
+                  );
+
+                  pinFirstAttempt = false;
+
+                  if (state[sessionId] == null) {
+                    return;
+                  }
+
+                  if (pin == null) {
+                    state = state.updateSession(
+                      sessionId: sessionId,
+                      state: (s) => s?.copyWith(
+                        status: SessionStatus.canceledBySender,
+                      ),
+                    );
+                    return;
+                  }
+                case NearbyPrepareOutcome.declined:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.declined,
+                    ),
+                  );
+                  return;
+                case NearbyPrepareOutcome.recipientBusy:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.recipientBusy,
+                    ),
+                  );
+                  return;
+                case NearbyPrepareOutcome.tooManyAttempts:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.tooManyAttempts,
+                    ),
+                  );
+                  return;
+                case NearbyPrepareOutcome.failed:
+                  state = state.updateSession(
+                    sessionId: sessionId,
+                    state: (s) => s?.copyWith(
+                      status: SessionStatus.finishedWithErrors,
+                      errorMessage: 'HTTP ${direct.statusCode}',
+                    ),
+                  );
+                  return;
+              }
+            } catch (e) {
+              final outcome = mapNearbyDirectPrepareError(e);
+              if (state[sessionId] != null) {
+                state = state.updateSession(
+                  sessionId: sessionId,
+                  state: (s) => s?.copyWith(
+                    status: SessionStatus.finishedWithErrors,
+                    errorMessage: outcome == NearbyPrepareOutcome.failed ? e.humanErrorMessage : outcome.name,
+                  ),
+                );
+              }
+              return;
+            }
+          } while (invalidPin);
+        }
+      } finally {
+        _prepareUploadCancelTokens.remove(sessionId);
+      }
+
+      if (response == null) {
+        return;
+      }
+
+      abortNearbyOnFailure = false;
+
+      if (nearbyTarget != null) {
+        final pendingReverseCancel = _pendingNearbyReverseCancels.remove(sessionId);
+        if (pendingReverseCancel != null) {
+          if (state[sessionId] != null) {
+            state = state.updateSession(
+              sessionId: sessionId,
+              state: (s) => s?.copyWith(
+                status: SessionStatus.canceledByReceiver,
+                endTime: DateTime.now().millisecondsSinceEpoch,
+              ),
+            );
+          }
+          final remoteSessionId = response.response?.sessionId;
+          if (remoteSessionId != null && remoteSessionId == pendingReverseCancel) {
+            unawaited(_notifyReceiverCancel(target, remoteSessionId, nearbyTarget: nearbyTarget));
+          } else {
+            _completeNearbyAttempt(nearbyTarget);
+          }
+          return;
+        }
+      }
+
+      if (state[sessionId] == null) {
+        // The session has been canceled locally while the response was on its way,
+        // so the session the receiver just created must be canceled as well.
+        final remoteSessionId = response.response?.sessionId;
+        if (remoteSessionId != null) {
+          unawaited(_notifyReceiverCancel(target, remoteSessionId, nearbyTarget: nearbyTarget));
+        }
+        return;
+      }
+
+      final Map<String, String> fileMap;
+      if (response.statusCode == 204) {
+        // Nothing selected
+        // Interpret this as "Read and close"
+        fileMap = {};
+      } else {
+        try {
+          fileMap = response.response!.files;
+          final remoteSessionId = response.response!.sessionId;
+          state = state.updateSession(
+            sessionId: sessionId,
+            state: (s) => s?.copyWith(
+              remoteSessionId: remoteSessionId,
+            ),
+          );
         } catch (e) {
-          if (e is rust_http.RsHttpClientError_Unreachable) {
-            // Only a request without any response says that the address
-            // cannot be dialed; a canceled request does not.
-            _reportOutbound(target, error: e.field0);
-          } else if (e is rust_http.RsHttpClientError_Reqwest) {
-            // The peer answered, its response just could not be read.
-            _reportOutbound(target);
-          }
           state = state.updateSession(
             sessionId: sessionId,
             state: (s) => s?.copyWith(
@@ -362,126 +676,101 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
           );
           return;
         }
-      } while (invalidPin);
-    } finally {
-      _prepareUploadCancelTokens.remove(sessionId);
-    }
-
-    if (response == null) {
-      return;
-    }
-
-    if (state[sessionId] == null) {
-      // The session has been canceled locally while the response was on its way,
-      // so the session the receiver just created must be canceled as well.
-      final remoteSessionId = response.response?.sessionId;
-      if (remoteSessionId != null) {
-        unawaited(_notifyReceiverCancel(target, remoteSessionId));
       }
-      return;
-    }
 
-    final Map<String, String> fileMap;
-    if (response.statusCode == 204) {
-      // Nothing selected
-      // Interpret this as "Read and close"
-      fileMap = {};
-    } else {
-      try {
-        fileMap = response.response!.files;
-        final remoteSessionId = response.response!.sessionId;
+      if (fileMap.isEmpty) {
+        // receiver has nothing selected
         state = state.updateSession(
           sessionId: sessionId,
           state: (s) => s?.copyWith(
-            remoteSessionId: remoteSessionId,
+            status: SessionStatus.finished,
           ),
         );
-      } catch (e) {
-        state = state.updateSession(
-          sessionId: sessionId,
-          state: (s) => s?.copyWith(
-            status: SessionStatus.finishedWithErrors,
-            errorMessage: e.humanErrorMessage,
-          ),
-        );
+
+        if (state[sessionId]?.background == false) {
+          // Pop back to the existing HomePage instead of pushing a new one:
+          // a second HomePage attaches a second PageView to the shared PageController,
+          // and removing routes without animation orphans a hero in flight.
+          ref.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.send));
+          ref.global.dispatch(NavigateAction.popUntilRoot());
+        }
+
+        closeSession(sessionId);
         return;
       }
-    }
 
-    if (fileMap.isEmpty) {
-      // receiver has nothing selected
-      state = state.updateSession(
+      final sendingFiles = {
+        for (final file in requestState.files.values)
+          file.file.id: fileMap.containsKey(file.file.id) ? file.copyWith(token: fileMap[file.file.id]) : file,
+      };
+
+      // Recreate the transfer state: the hash progress is no longer needed and must not be
+      // mistaken for upload progress, which starts at zero for every file.
+      final transferNotifier = ref.notifier(fileTransferProvider);
+      transferNotifier.removeSession(sessionId);
+      transferNotifier.setStatuses(
         sessionId: sessionId,
-        state: (s) => s?.copyWith(
-          status: SessionStatus.finished,
-        ),
+        statuses: {for (final file in sendingFiles.values) file.file.id: file.token != null ? FileStatus.queue : FileStatus.skipped},
       );
 
       if (state[sessionId]?.background == false) {
-        // Pop back to the existing HomePage instead of pushing a new one:
-        // a second HomePage attaches a second PageView to the shared PageController,
-        // and removing routes without animation orphans a hero in flight.
-        ref.redux(homePageControllerProvider).dispatch(ChangeTabAction(HomeTab.send));
-        ref.global.dispatch(NavigateAction.popUntilRoot());
+        final background = ref.read(settingsProvider).sendMode == SendMode.multiple;
+
+        unawaited(
+          // ignore: use_build_context_synchronously
+          Routerino.context
+              .pushAndRemoveUntil(
+                removeUntil: HomePage,
+                transition: RouterinoTransition.fade(),
+                // immediately is not possible: https://github.com/flutter/flutter/issues/121910
+                builder: () => ProgressPage(
+                  showAppBar: background,
+                  closeSessionOnClose: !background,
+                  sessionId: sessionId,
+                ),
+              )
+              .then((_) {
+                if (background) {
+                  // The page was popped (e.g. backing out mid-transfer), so the session
+                  // runs in background again and is removed silently on success.
+                  setBackground(sessionId, true);
+                }
+              }),
+        );
       }
 
-      closeSession(sessionId);
-      return;
-    }
-
-    final sendingFiles = {
-      for (final file in requestState.files.values)
-        file.file.id: fileMap.containsKey(file.file.id) ? file.copyWith(token: fileMap[file.file.id]) : file,
-    };
-
-    // Recreate the transfer state: the hash progress is no longer needed and must not be
-    // mistaken for upload progress, which starts at zero for every file.
-    final transferNotifier = ref.notifier(fileTransferProvider);
-    transferNotifier.removeSession(sessionId);
-    transferNotifier.setStatuses(
-      sessionId: sessionId,
-      statuses: {for (final file in sendingFiles.values) file.file.id: file.token != null ? FileStatus.queue : FileStatus.skipped},
-    );
-
-    if (state[sessionId]?.background == false) {
-      final background = ref.read(settingsProvider).sendMode == SendMode.multiple;
-
-      unawaited(
-        // ignore: use_build_context_synchronously
-        Routerino.context
-            .pushAndRemoveUntil(
-              removeUntil: HomePage,
-              transition: RouterinoTransition.fade(),
-              // immediately is not possible: https://github.com/flutter/flutter/issues/121910
-              builder: () => ProgressPage(
-                showAppBar: background,
-                closeSessionOnClose: !background,
-                sessionId: sessionId,
-              ),
-            )
-            .then((_) {
-              if (background) {
-                // The page was popped (e.g. backing out mid-transfer), so the session
-                // runs in background again and is removed silently on success.
-                setBackground(sessionId, true);
-              }
-            }),
+      state = state.updateSession(
+        sessionId: sessionId,
+        state: (s) => s?.copyWith(
+          status: SessionStatus.sending,
+          files: sendingFiles,
+        ),
       );
+
+      // Keep the process alive for the whole transfer. Started here, while the app is still in the
+      // foreground, because Android 12+ rejects starting a foreground service from the background.
+      TransferNotification.start(sessionId: sessionId, receiving: false);
+
+      await _sendLoop(sessionId, sendingFiles);
+    } finally {
+      if (nearbyTarget != null) {
+        final pendingCancel = _nearbyCancelFutures[nearbyTarget.attemptId];
+        if (pendingCancel != null) {
+          try {
+            await pendingCancel;
+          } catch (_) {
+            // The cancel future logs its own errors; completion still follows.
+          }
+        }
+        _pendingNearbyReverseCancels.remove(sessionId);
+        if (abortNearbyOnFailure && !_completedNearbyAttempts.contains(nearbyTarget.attemptId)) {
+          await _abortNearbyAttempt(nearbyTarget);
+        } else {
+          _completeNearbyAttempt(nearbyTarget);
+        }
+        _releasedNearbySessions.add(sessionId);
+      }
     }
-
-    state = state.updateSession(
-      sessionId: sessionId,
-      state: (s) => s?.copyWith(
-        status: SessionStatus.sending,
-        files: sendingFiles,
-      ),
-    );
-
-    // Keep the process alive for the whole transfer. Started here, while the app is still in the
-    // foreground, because Android 12+ rejects starting a foreground service from the background.
-    TransferNotification.start(sessionId: sessionId, receiving: false);
-
-    await _sendLoop(sessionId, sendingFiles);
   }
 
   /// Tells the discovery whether [target] could be reached at the address it
@@ -607,6 +896,23 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       return;
     }
 
+    if (isRetry && _releasedNearbySessions.contains(sessionId)) {
+      _logger.info('Not retrying a file on a released nearby route for session $sessionId');
+      state = state.updateSession(
+        sessionId: sessionId,
+        state: (s) => s?.copyWith(
+          status: SessionStatus.finishedWithErrors,
+          errorMessage: _nearbyRouteReleasedMessage,
+          files: s.files.map(
+            (key, value) => key == file.file.id
+                ? MapEntry(key, value.copyWith(errorMessage: _nearbyRouteReleasedMessage))
+                : MapEntry(key, value),
+          ),
+        ),
+      );
+      return;
+    }
+
     final status = state[sessionId]?.status;
     const allowedStates = {SessionStatus.sending, SessionStatus.finishedWithErrors};
     if (status == null || !allowedStates.contains(status)) {
@@ -679,6 +985,7 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
             remoteSessionId: sessionState.remoteSessionId,
             files: uploadFiles,
             device: sessionState.target,
+            nearbyTarget: _nearbyTargets[sessionId] == null ? null : NearbyUploadTarget.fromSessionTarget(_nearbyTargets[sessionId]!),
           ),
         );
 
@@ -770,8 +1077,21 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       return;
     }
     final remoteSessionId = sessionState.remoteSessionId;
+    final nearbyTarget = _nearbyTargets[sessionId];
 
     _cancelRunningRequests(sessionState);
+
+    if (nearbyTarget != null) {
+      if (!_completedNearbyAttempts.contains(nearbyTarget.attemptId)) {
+        if (remoteSessionId == null) {
+          _fireNearby(IsolateNearbyCancelAttemptAction(attemptId: nearbyTarget.attemptId));
+        } else {
+          unawaited(_cancelNearbyAndComplete(nearbyTarget.leaseId, remoteSessionId, nearbyTarget));
+        }
+      }
+      closeSession(sessionId);
+      return;
+    }
 
     if (remoteSessionId == null) {
       closeSession(sessionId);
@@ -787,7 +1107,13 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
 
   /// Tells [target] that its session [remoteSessionId] is canceled.
   /// Errors are only logged.
-  Future<void> _notifyReceiverCancel(Device target, String remoteSessionId) async {
+  Future<void> _notifyReceiverCancel(Device target, String remoteSessionId, {NearbySessionTarget? nearbyTarget}) async {
+    if (nearbyTarget != null) {
+      // Direct nearby sessions never use the LAN client. The cancel must be
+      // sent inside the original lease before the coordinator releases it.
+      await _cancelNearbyAndComplete(nearbyTarget.leaseId, remoteSessionId, nearbyTarget);
+      return;
+    }
     try {
       await ref
           .read(httpProvider)
@@ -803,6 +1129,94 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }
   }
 
+  void _completeNearbyAttempt(NearbySessionTarget target) {
+    if (!_completedNearbyAttempts.add(target.attemptId)) {
+      return;
+    }
+    _fireNearby(IsolateNearbySessionCompletedAction(attemptId: target.attemptId));
+  }
+
+  /// Ends a committed nearby attempt that failed before a receiver session was
+  /// established. `CancelAttempt` makes the coordinator send an Abort control
+  /// message to the peer, releasing its committed receive session, instead of
+  /// `SessionCompleted` (which is a successful completion semantics).
+  Future<void> _abortNearbyAttempt(NearbySessionTarget target) async {
+    if (!_completedNearbyAttempts.add(target.attemptId)) {
+      return;
+    }
+    try {
+      await ref.redux(parentIsolateProvider).dispatchAsync(IsolateNearbyCancelAttemptAction(attemptId: target.attemptId));
+    } catch (e) {
+      _logger.warning('Aborting nearby attempt failed: $e');
+      _completedNearbyAttempts.remove(target.attemptId);
+      _completeNearbyAttempt(target);
+    }
+  }
+
+  Future<void> _cancelNearbyAndComplete(String leaseId, String remoteSessionId, NearbySessionTarget target) {
+    if (_completedNearbyAttempts.contains(target.attemptId)) {
+      return Future<void>.value();
+    }
+    final existing = _nearbyCancelFutures[target.attemptId];
+    if (existing != null) {
+      return existing;
+    }
+    final future = () async {
+      try {
+        await ref
+            .redux(parentIsolateProvider)
+            .dispatchAsync(
+              IsolateNearbyDirectViaCancelAction(leaseId: leaseId, sessionId: remoteSessionId),
+            );
+      } catch (e) {
+        _logger.warning('Error while canceling nearby session', e);
+      }
+      _completeNearbyAttempt(target);
+    }();
+    _nearbyCancelFutures[target.attemptId] = future;
+    return future.whenComplete(() {
+      if (identical(_nearbyCancelFutures[target.attemptId], future)) {
+        unawaited(_nearbyCancelFutures.remove(target.attemptId));
+      }
+    });
+  }
+
+  /// Reacts to a nearby runtime cancellation/failure for [attemptId] without
+  /// dispatching another cancel attempt to the coordinator.
+  void onNearbyRuntimeCancel(String attemptId, {String? leaseId}) {
+    NearbySessionTarget? target;
+    String? remoteSessionId;
+    for (final entry in state.entries.toList()) {
+      final sessionTarget = _nearbyTargets[entry.key];
+      if (sessionTarget == null || sessionTarget.attemptId != attemptId) {
+        continue;
+      }
+      final session = entry.value;
+      target ??= sessionTarget;
+      remoteSessionId ??= session.remoteSessionId;
+      TransferNotification.stop(entry.key);
+      _cancelRunningRequests(session);
+      if (session.status == SessionStatus.sending || session.status == SessionStatus.waiting) {
+        state = state.updateSession(
+          sessionId: entry.key,
+          state: (s) => s?.copyWith(
+            status: SessionStatus.canceledByReceiver,
+            endTime: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+      }
+    }
+    if (target == null) {
+      return;
+    }
+    final sessionId = remoteSessionId;
+    if (sessionId != null) {
+      unawaited(_cancelNearbyAndComplete(leaseId ?? target.leaseId, sessionId, target));
+    } else {
+      _completeNearbyAttempt(target);
+    }
+  }
+
   void cancelSessionByReceiver(String sessionId) {
     final sessionState = state[sessionId];
     if (sessionState == null) {
@@ -810,6 +1224,10 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     }
     TransferNotification.stop(sessionId);
     _cancelRunningRequests(sessionState);
+    final nearbyTarget = _nearbyTargets[sessionId];
+    if (nearbyTarget != null) {
+      _completeNearbyAttempt(nearbyTarget);
+    }
 
     state = state.updateSession(
       sessionId: sessionId,
@@ -844,6 +1262,9 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
     TransferNotification.stop(sessionId);
     _hashCancelTokens.remove(sessionId)?.cancel();
     _prepareUploadCancelTokens.remove(sessionId)?.cancel();
+    _nearbyTargets.remove(sessionId);
+    _pendingNearbyReverseCancels.remove(sessionId);
+    _releasedNearbySessions.remove(sessionId);
     state = state.removeSession(ref, sessionId);
     if (sessionState.status == SessionStatus.finished && ref.read(settingsProvider).sendMode == SendMode.single) {
       // clear selected files
@@ -863,6 +1284,15 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       cancelToken.cancel();
     }
     _prepareUploadCancelTokens.clear();
+    for (final target in _nearbyTargets.values) {
+      if (!_completedNearbyAttempts.contains(target.attemptId)) {
+        _fireNearby(IsolateNearbyCancelAttemptAction(attemptId: target.attemptId));
+        _completeNearbyAttempt(target);
+      }
+    }
+    _nearbyTargets.clear();
+    _pendingNearbyReverseCancels.clear();
+    _releasedNearbySessions.clear();
     state = {};
     ref.notifier(fileTransferProvider).removeAllSessions();
   }
@@ -872,6 +1302,24 @@ class SendNotifier extends Notifier<Map<String, SendSessionState>> {
       sessionId: sessionId,
       state: (s) => s?.copyWith(background: background),
     );
+  }
+
+  void _fireNearby(AsyncReduxAction<IsolateController, ParentIsolateState> action) {
+    try {
+      unawaited(
+        ref
+            .redux(parentIsolateProvider)
+            .dispatchAsync(action)
+            .then<void>(
+              (_) {},
+              onError: (Object error, StackTrace stackTrace) {
+                _logger.warning('Nearby action failed: $error');
+              },
+            ),
+      );
+    } catch (e) {
+      _logger.warning('Nearby action could not be dispatched: $e');
+    }
   }
 }
 

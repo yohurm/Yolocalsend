@@ -244,6 +244,160 @@
     "text": "Text",
     "question": "Does it look the same on the other device?"
   },
+  "nearby": {
+    "@info": "Nearby discovery, verification and offline direct transfer",
+    "remainingSeconds": "{seconds}s",
+    "failures": {
+      "unsupported": "Not supported on this device",
+      "busy": "Another transfer is using the nearby connection",
+      "timeout": "The connection timed out",
+      "permissionDenied": "Nearby permission is missing",
+      "disabled": "Nearby wireless features are disabled",
+      "identityMismatch": "The device identity did not match",
+      "noSharedPath": "No shared transfer method",
+      "linkFailed": "Could not establish a direct connection",
+      "bindFailed": "Could not bind the direct connection",
+      "cancelled": "Cancelled",
+      "protocolError": "Incompatible nearby protocol",
+      "networkUnavailable": "Wi-Fi or Bluetooth is turned off",
+      "rejected": "The connection was declined",
+      "systemNetworkUnavailable": "The system did not provide a usable network"
+    },
+    "capabilities": {
+      "bleAdvertise": "Bluetooth advertising",
+      "bleScan": "Bluetooth scanning",
+      "gattServer": "Bluetooth connection (receive)",
+      "gattClient": "Bluetooth connection (send)",
+      "awareControl": "Wi-Fi Aware control",
+      "awareData": "Wi-Fi Aware transfer",
+      "direct": "Wi-Fi Direct",
+      "appleP2p": "Apple peer-to-peer",
+      "hostHotspot": "Temporary hotspot (host)",
+      "joinHotspot": "Temporary hotspot (join)",
+      "managedStream": "Managed transfer"
+    },
+    "requestPermissions": "Request permission",
+    "send": {
+      "lanDevices": "Sendable LAN devices",
+      "nearbyCandidates": "Nearby candidates",
+      "refresh": "Refresh nearby search",
+      "stop": "Stop search",
+      "scanning": "Searching for nearby devices…",
+      "scanFinished": "Search finished. Refresh to search again.",
+      "scanStartFailed": "Nearby search could not start",
+      "temporaryName": "Nearby device {marker}",
+      "marker": "Mark {marker}",
+      "sources": {
+        "ble": "Bluetooth",
+        "aware": "Wi-Fi Aware",
+        "direct": "Wi-Fi Direct",
+        "appleP2p": "Apple peer-to-peer"
+      },
+      "roles": {
+        "send": "Can send",
+        "receive": "Can receive"
+      },
+      "paths": {
+        "lan": "LAN",
+        "aware": "Wi-Fi Aware",
+        "direct": "Wi-Fi Direct",
+        "appleP2p": "Apple P2P",
+        "hotspot": "Temporary hotspot"
+      },
+      "availablePaths": "Available: {paths}",
+      "phases": {
+        "discovered": "Discovered",
+        "controlConnecting": "Connecting…",
+        "verifying": "Waiting for verification",
+        "linking": "Setting up a direct link…",
+        "binding": "Binding the connection…",
+        "ready": "Ready",
+        "failed": "Failed"
+      },
+      "unavailableReasons": {
+        "localCannotSend": "Sending is not available on this device",
+        "notReceiving": "This device is not receiving files right now",
+        "noDataPath": "Found, but no transfer path is available yet",
+        "localMissingPath": "No shared transfer path with this device"
+      },
+      "connectingTitle": "Connecting to {name}",
+      "verifyingTitle": "Waiting for verification",
+      "verifyingBody": "Compare the icons on both devices before sending files.",
+      "verifyNow": "Verify device",
+      "localConfirmedWaiting": "Confirmed on this device, waiting for the other device",
+      "hotspotJoinPrompt": "Choose the connection in the system prompt. The temporary network may not have internet access.",
+      "hotspotJoinHint": "If no system prompt appears, return to the app and try again.",
+      "cancelAttempt": "Cancel connection",
+      "readyTitle": "Connected to {name}",
+      "readyBody": "The direct path is ready.",
+      "failureTitle": "Could not connect",
+      "recoveryTitle": "How to fix",
+      "retry": "Try again",
+      "recovery": {
+        "unsupported": "Turn on Bluetooth or Wi-Fi, or connect both devices to the same network.",
+        "busy": "Wait for the other device to finish its current transfer, then try again.",
+        "timeout": "Keep both devices unlocked on the nearby page and try again.",
+        "permissionDenied": "Allow the nearby permissions in system settings, then search again.",
+        "disabled": "Turn on Bluetooth and Wi-Fi, then try again.",
+        "identityMismatch": "The connection was stopped for safety. Check the device again before retrying.",
+        "noSharedPath": "Turn on Bluetooth or Wi-Fi on both devices, or join the same Wi-Fi network.",
+        "linkFailed": "Move the devices closer and try again, or connect both to the same Wi-Fi network.",
+        "bindFailed": "Try again. If it keeps failing, reconnect both devices to the same Wi-Fi network.",
+        "cancelled": "Select the device again to start a new attempt.",
+        "protocolError": "Update both devices to a compatible app version.",
+        "networkUnavailable": "Turn on Wi-Fi and try again.",
+        "rejected": "Select the device again to start a new attempt.",
+        "systemNetworkUnavailable": "Choose the temporary network in the system prompt, or cancel and try again."
+      }
+    },
+    "receive": {
+      "title": "Visible to nearby devices",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "extend": "Extend",
+      "extendHint": "Others can find this device for up to {seconds} seconds.",
+      "visibleExpired": "Nearby visibility has ended",
+      "marker": "Temporary mark: {marker}",
+      "markerUnavailable": "Temporary mark will appear shortly",
+      "status": {
+        "idle": "Not visible to nearby devices",
+        "advertising": "Waiting for nearby requests",
+        "connecting": "A nearby device is connecting",
+        "verifying": "A nearby device is waiting for verification",
+        "connected": "A nearby device is connected",
+        "transferring": "Receiving from a nearby device"
+      },
+      "unavailableTitle": "Nearby receiving is unavailable",
+      "advertiseStartFailed": "Nearby visibility could not start",
+      "verifyPrompt": "A nearby device is waiting for you to compare the verification icons.",
+      "openSettings": "Open settings",
+      "privacyNote": "Only a temporary mark is shown; no files, names, or secrets are shared."
+    },
+    "trusted": {
+      "title": "Remembered nearby devices",
+      "unnamed": "Unnamed device",
+      "fingerprintPrefix": "Fingerprint: {prefix}…",
+      "confirmedAt": "Confirmed: {time}",
+      "revoke": "Forget",
+      "revokeTitle": "Forget this device?",
+      "revokeContent": "The device will need to be verified again next time."
+    },
+    "verify": {
+      "title": "Verify nearby device",
+      "subtitle": "Compare the icons below with the other device.",
+      "attempt": "Attempt mark {marker}",
+      "icons": "Icons",
+      "text": "Text",
+      "question": "Does it look the same on the other device?",
+      "confirm": "Matches",
+      "reject": "Does not match",
+      "remember": "Remember this device",
+      "rememberHint": "Only the device identity is saved for next time.",
+      "waiting": "Waiting for the device certificate…",
+      "ignored": "Ignored or timed out verifications end the attempt automatically.",
+      "securityNote": "Never confirm unless both screens show the same icons."
+    }
+  },
   "receivePage": {
     "subTitle": {
       "one": "wants to send you a file",

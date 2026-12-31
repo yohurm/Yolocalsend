@@ -149,12 +149,35 @@
     <string>The app requires the local IP to communicate.</string>
     <key>NSLocalNetworkUsageDescription</key>
     <string>The app uses the local network to find and connect to nearby devices.</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>LocalSend uses Bluetooth to find nearby devices and to establish a control connection with them.</string>
     <key>NSBonjourServices</key>
     <array>
         <string>_http._tcp</string>
         <string>_bonjour._tcp</string>
         <string>_lnp._tcp.</string>
+        <string>_yolocal._tcp</string>
     </array>
+
+    <!-- Nearby: CoreBluetooth background modes (central scan + peripheral advertising/GATT). -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>bluetooth-central</string>
+        <string>bluetooth-peripheral</string>
+    </array>
+
+    <!-- Nearby: Apple Wi-Fi Aware service declarations (iOS 26+). Inactive until the
+         app's provisioning profile also grants com.apple.developer.wifi-aware. -->
+    <key>WiFiAwareServices</key>
+    <dict>
+        <key>_yolocal-nearby._tcp</key>
+        <dict>
+            <key>Publishable</key>
+            <dict/>
+            <key>Subscribable</key>
+            <dict/>
+        </dict>
+    </dict>
 
     <!-- share_handler -->
     <key>FlutterDeepLinkingEnabled</key>

@@ -1,14 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
+import 'package:localsend_app/model/state/nearby/nearby_ui_state.dart';
 import 'package:localsend_app/model/state/server/server_state.dart';
 import 'package:localsend_app/pages/changelog_page.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
+import 'package:localsend_app/pages/nearby/nearby_verify_dialog.dart';
 import 'package:localsend_app/pages/receive_history_page.dart';
 import 'package:localsend_app/pages/web_share_page.dart';
 import 'package:localsend_app/provider/animation_provider.dart';
 import 'package:localsend_app/provider/local_ip_provider.dart';
+import 'package:localsend_app/provider/network/nearby_provider.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/whats_new_provider.dart';
@@ -18,6 +23,9 @@ import 'package:localsend_app/widget/column_list_view.dart';
 import 'package:localsend_app/widget/custom_icon_button.dart';
 import 'package:localsend_app/widget/dialogs/whats_new_dialog.dart';
 import 'package:localsend_app/widget/local_send_logo.dart';
+import 'package:localsend_app/widget/nearby/nearby_lifecycle_listener.dart';
+import 'package:localsend_app/widget/nearby/nearby_receive_visibility_card.dart';
+import 'package:localsend_app/widget/nearby/nearby_trusted_devices_card.dart';
 import 'package:localsend_app/widget/responsive_list_view.dart';
 import 'package:localsend_app/widget/rotating_widget.dart';
 import 'package:localsend_isolates/util/sleep.dart';
@@ -39,6 +47,17 @@ class _ReceiveTabState extends State<ReceiveTab> {
   /// Whether the history button is shown
   /// This extra boolean is needed to delay the animation
   bool _showHistoryButton = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      context.ref.notifier(nearbyProvider).refreshPlatformStatus().ignore();
+    });
+  }
 
   Future<void> _toggleAdvanced() async {
     if (_showAdvanced) {
@@ -63,6 +82,7 @@ class _ReceiveTabState extends State<ReceiveTab> {
 
     return Stack(
       children: [
+        const NearbyLifecycleListener(),
         Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
@@ -105,6 +125,43 @@ class _ReceiveTabState extends State<ReceiveTab> {
                         ),
                       ],
                     ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Consumer(
+                      builder: (context, ref) {
+                        final nearby = ref.watch(nearbyProvider);
+                        return NearbyReceiveVisibilityCard(
+                          state: nearby,
+                          onToggleVisibility: () => unawaited(ref.notifier(nearbyProvider).setAdvertising(!nearby.advertisingActive)),
+                          onExtendVisibility: () => unawaited(ref.notifier(nearbyProvider).extendAdvertising()),
+                          onOpenSettings: nearby.canOpenSettings ? () => unawaited(ref.notifier(nearbyProvider).openSettings()) : null,
+                          onRequestPermissions: () => unawaited(
+                            ref.notifier(nearbyProvider).requestPermissions(capabilities: kNearbyReceiveRequestCapabilities),
+                          ),
+                          onCancelAttempt: () => unawaited(ref.notifier(nearbyProvider).cancelAttempt()),
+                          onRetryAttempt: () => unawaited(ref.notifier(nearbyProvider).retryCurrentAttempt()),
+                          onOpenVerification: () {
+                            final current = ref.read(nearbyProvider);
+                            final attempt = current.attempt;
+                            final peerFingerprint = attempt?.peerFingerprint;
+                            if (attempt == null || peerFingerprint == null || peerFingerprint.isEmpty) {
+                              return;
+                            }
+                            showNearbyVerificationDialogForAttempt(
+                              context,
+                              attemptId: attempt.attemptId,
+                              peerFingerprint: peerFingerprint,
+                              marker: attempt.marker,
+                            ).ignore();
+                          },
+                        );
+                      },
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(bottom: 10),
+                    child: NearbyTrustedDevicesSection(),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 10),

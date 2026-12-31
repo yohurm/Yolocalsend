@@ -18,6 +18,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import org.localsend.localsend_app.nearby.NearbyPlugin
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -143,6 +144,8 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        NearbyPlugin(this, flutterEngine).register()
     }
 
     /// Android 17+ gates local network access behind a runtime permission; older versions grant it implicitly.
