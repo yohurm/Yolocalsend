@@ -1,0 +1,37 @@
+﻿12-31 09:34:28.465 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:28.474 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:29.264 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:29.447 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:29.452 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:29.457 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:32.939 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:32.985 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:33.035 I/flutter (23071): NearbyTrace snap none candidates=0
+12-31 09:34:34.680 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:36.122 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:37.319 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:38.750 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:39.822 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:41.398 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:42.596 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:42.689 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:42.750 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:42.759 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:42.808 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:44.362 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:46.122 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:47.189 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:48.417 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:49.885 I/flutter (23071): NearbyTrace snap none candidates=1
+12-31 09:34:50.963 I/flutter (23071): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:51.079 I/flutter (23071): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:52.391 I/flutter (23071): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:52.825 I/flutter (23071): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:52.858 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:53.259 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:54.080 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:55.516 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:57.206 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:57.703 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:57.818 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:34:57.895 I/flutter (23071): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69

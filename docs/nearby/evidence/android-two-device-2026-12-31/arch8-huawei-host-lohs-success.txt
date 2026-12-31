@@ -1,0 +1,44 @@
+﻿12-31 09:27:16.863 I/WifiService(23525): startLocalOnlyHotspot: pid=17760, uid=11518, name=org.localsend.localsend_app.debug
+12-31 09:27:16.945 D/SoftApManager[unknown](23525): SafeChannelFrequencyList = []
+12-31 09:27:17.265 I/wificond(23302): tearDownClientInterface: erasing wiphy_index for iface_name wlan0
+12-31 09:27:17.700 I/wificond(23302): createApInterface: wiphy_index 0 iface_name wlan0
+12-31 09:27:17.749 D/SoftApManager[wlan0](23525): band 1 iface wlan0 country CN bandWidth0
+12-31 09:27:17.844 W/HwSoftApManager(23525): startSoftAp apChannel from 0 to 11
+12-31 09:27:17.858 I/SoftApManager[wlan0](23525): Soft AP is started 
+12-31 09:27:17.858 I/SoftApManager(23525): IdleState: startSoftAp() returns TRUE. transition to StartedState
+12-31 09:27:17.859 I/SoftApManager[wlan0](23525): SoftAp is ready for use
+12-31 09:27:18.668 D/WifiCountryCode(23525): evaluateAllCmmStateAndApplyIfAllReady: {SoftApManager{id=5572929568 iface=wlan0 role=ROLE_SOFTAP_LOCAL_ONLY}=true, ConcreteClientModeManager{id=5572638087 iface=wlan0 role=ROLE_CLIENT_PRIMARY}=false}
+12-31 09:27:18.668 D/SoftApManager[wlan0](23525): Resetting connected clients on start
+12-31 09:27:18.671 D/SoftApManager[wlan0](23525): Timeout message canceled
+12-31 09:27:18.757 D/WifiCountryCode(23525): evaluateAllCmmStateAndApplyIfAllReady: {SoftApManager{id=5572929568 iface=wlan0 role=ROLE_SOFTAP_LOCAL_ONLY}=true, ConcreteClientModeManager{id=5572638087 iface=null role=ROLE_CLIENT_PRIMARY}=true}
+12-31 09:27:18.758 D/WifiCountryCode(23525): Can't set country code (SoftApManager) to CN (Device doesn't support it)
+12-31 09:27:18.795 D/WifiCountryCode(23525): evaluateAllCmmStateAndApplyIfAllReady: {SoftApManager{id=5572929568 iface=wlan0 role=ROLE_SOFTAP_LOCAL_ONLY}=true}
+12-31 09:27:18.795 D/WifiCountryCode(23525): Can't set country code (SoftApManager) to CN (Device doesn't support it)
+12-31 09:27:19.596 D/SoftApManager[wlan0](23525): SoftApInfo update SoftApInfo{bandwidth= 2, frequency= 2462,bssid=96:6a:72:93:dd:88, wifiStandard= 4, mApInstanceIdentifier= wlan0, mIdleShutdownTimeoutMillis= 0}, isRemoved: false
+12-31 09:27:19.599 D/SoftApManager[wlan0](23525): SoftApInfo update SoftApInfo{bandwidth= 2, frequency= 2462,bssid=96:6a:72:93:dd:88, wifiStandard= 4, mApInstanceIdentifier= wlan0, mIdleShutdownTimeoutMillis= 0}, isRemoved: false
+12-31 09:27:36.030 I/SoftApManager[wlan0](23525):  currentstate: StartedState
+12-31 09:27:36.243 I/SoftApManager[wlan0](23525): Soft AP is stopped
+12-31 09:27:36.243 D/SoftApManager[wlan0](23525): Timeout message canceled
+12-31 09:27:36.243 D/SoftApManager[wlan0](23525): Bridged mode idle instance timeout message canceled
+12-31 09:27:36.246 D/SoftApManager[unknown](23525): SoftApInfo update null, isRemoved: false
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called
+12-31 09:27:38.439 D/SoftApManager[unknown](23525): onL2Connected called

@@ -1,0 +1,25 @@
+﻿12-31 09:03:22.961 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:22.975 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:24.002 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:24.169 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:24.255 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:29.924 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:30.046 I/flutter (20770): NearbyTrace snap none candidates=0
+12-31 09:03:55.191 I/flutter (20770): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:03:55.277 I/flutter (20770): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:03:55.953 I/flutter (20770): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:03:56.276 I/flutter (20770): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:03:56.386 I/flutter (20770): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:00.310 I/flutter (20770): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:00.684 I/flutter (20770): NearbyTrace snap phase=linking path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:01.487 I/flutter (20770): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:01.872 I/flutter (20770): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[direct:linkFailed] waiting=true committed=false fail=null order=direct+hotspot
+12-31 09:04:01.925 I/flutter (20770): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[direct:linkFailed] waiting=true committed=false fail=null order=direct+hotspot
+12-31 09:04:01.988 I/flutter (20770): NearbyTrace snap phase=linking path=null epoch=0 host=0 local=2 tried=direct fails=[direct:linkFailed] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:02.154 I/flutter (20770): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:02.777 I/flutter (20770): NearbyTrace err code=native:networkUnavailable
+12-31 09:04:02.779 I/flutter (20770): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=true committed=false fail=null order=direct+hotspot
+12-31 09:04:02.797 I/flutter (20770): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=true committed=false fail=null order=direct+hotspot
+12-31 09:04:02.994 I/flutter (20770): NearbyTrace snap phase=linking path=null epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:03.064 I/flutter (20770): NearbyTrace snap phase=linking path=null epoch=2 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=false committed=false fail=null order=direct+hotspot
+12-31 09:04:03.467 I/flutter (20770): NearbyTrace snap phase=failed path=null epoch=2 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=false committed=false fail=networkUnavailable order=direct+hotspot

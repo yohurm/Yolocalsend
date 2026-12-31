@@ -1,0 +1,8 @@
+﻿12-31 09:17:27.953 I/WifiService(23525): startLocalOnlyHotspot: pid=9281, uid=11518, name=org.localsend.localsend_app.debug
+12-31 09:17:28.274 D/WifiHAL ( 2503): wifi_virtual_interface_delete: ifname=wlan0 delete
+12-31 09:17:28.905 E/vendor.huawei.hardware.wifi@1.3-service( 2503): Could not set interface flags for wlan0 (Device or resource busy)
+12-31 09:17:28.905 E/HalDevMgr(23525): executeChipReconfiguration: configureChip error: 9 (unknown)
+12-31 09:17:28.906 E/SoftApManager[unknown](23525): setup failure when creating ap interface.
+12-31 09:17:29.076 E/WifiSelfRecovery(23525): Triggering recovery for reason: WifiNative Failure
+12-31 09:17:29.076 E/WifiSelfRecovery(23525): Restarting wifi for reason: WifiNative Failure
+12-31 09:17:31.022 D/WifiHAL ( 2503): wifi_virtual_interface_delete: ifname=wlan0 delete

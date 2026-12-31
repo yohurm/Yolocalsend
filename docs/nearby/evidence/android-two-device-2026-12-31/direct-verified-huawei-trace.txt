@@ -1,0 +1,632 @@
+12-31 15:55:09.409 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:09.447 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:09.496 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:09.505 I/WifiP2pService(23525): InactiveState139268
+12-31 15:55:09.525 I/WifiP2pService(23525): InactiveState139268
+12-31 15:55:09.527 I/WifiP2pService(23525): InactiveState139301
+12-31 15:55:09.527 I/WifiP2pService(23525): P2pEnabledState when=3118362899 what=139301 arg1=0 arg2=40
+12-31 15:55:09.527 I/WifiP2pService(23525): P2pEnabledState add service request
+12-31 15:55:09.527 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.528 D/WifiP2pManager(23525): Ignored { when=0 realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.527 D/WifiP2pManager(13241): Ignored { when=0 realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.528 D/WifiP2pManager(23525): Ignored { when=-1ms realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.528 D/WifiP2pManager(13241): Ignored { when=-1ms realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23525): Ignored { when=0 realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(24252): Ignored { when=0 realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(24252): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(24252): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(13241): Ignored { when=-2ms realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(13241): Ignored { when=0 realwhen=3118362902 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(13241): Ignored { when=-2ms realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(13241): Ignored { when=-2ms realwhen=3118362900 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(24252): Ignored { when=0 realwhen=3118362902 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(24252): Ignored { when=0 realwhen=3118362902 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.529 D/WifiP2pManager(23525): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23525): Ignored { when=-1ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362902 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(22780): Ignored { when=-2ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362902 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118362902 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.530 D/WifiP2pManager(21125): Ignored { when=-2ms realwhen=3118362901 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:09.564 I/WifiP2pService(23525): InactiveState139310
+12-31 15:55:09.564 I/WifiP2pService(23525): P2pEnabledState when=3118362936 what=139310 arg1=0 arg2=41
+12-31 15:55:09.565 I/WifiP2pService(23525): P2pEnabledState discover services
+12-31 15:55:09.566 I/WifiP2pService(23525): discovery change broadcast true
+12-31 15:55:09.567 I/WifiP2pService(23525): InactiveState139265
+12-31 15:55:09.567 I/WifiP2pService(23525): P2pEnabledState when=3118362939 what=139265 arg1=0 arg2=43
+12-31 15:55:09.571 I/WifiP2pService(23525): InactiveState139283
+12-31 15:55:09.571 I/WifiP2pService(23525): P2pEnabledState when=3118362944 what=139283 arg1=0 arg2=44
+12-31 15:55:09.571 I/WifiP2pService(23525): DefaultStatewhen=3118362944 what=139283 arg1=0 arg2=44
+12-31 15:55:11.861 D/DhcpClient(23525): Received packet: b2:xx:38:xx:9e:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:55:11.862 I/DhcpClient(23525): DhcpRebindingState 0CMD_RECEIVED_PACKET 0 0 b2:xx:38:xx:9e:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:55:11.862 I/DhcpClient(23525): Received packet.
+12-31 15:55:12.082 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:13.384 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:14.844 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:16.305 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:17.396 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:18.833 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:20.155 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:21.598 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:23.637 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:24.432 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:24.454 I/WifiP2pService(23525): InactiveState139304
+12-31 15:55:24.454 I/WifiP2pService(23525): P2pEnabledState when=3118377826 what=139304 arg1=0 arg2=45
+12-31 15:55:24.454 I/WifiP2pService(23525): P2pEnabledState remove service request
+12-31 15:55:24.455 I/WifiP2pService(23525): InactiveState139268
+12-31 15:55:24.465 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:24.468 I/WifiP2pService(23525): InactiveState147493
+12-31 15:55:24.468 I/WifiP2pService(23525): P2pEnabledState when=3118377833 what=147493 arg1=0 arg2=0
+12-31 15:55:24.468 I/WifiP2pService(23525): discovery change broadcast false
+12-31 15:55:57.555 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:57.593 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:57.639 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:55:57.645 I/WifiP2pService(23525): InactiveState139268
+12-31 15:55:57.669 I/WifiP2pService(23525): InactiveState139268
+12-31 15:55:57.670 I/WifiP2pService(23525): InactiveState139301
+12-31 15:55:57.670 I/WifiP2pService(23525): P2pEnabledState when=3118411042 what=139301 arg1=0 arg2=49
+12-31 15:55:57.670 I/WifiP2pService(23525): P2pEnabledState add service request
+12-31 15:55:57.671 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.671 D/WifiP2pManager(23525): Ignored { when=-1ms realwhen=3118411043 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.671 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.671 D/WifiP2pManager(23525): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.671 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.671 D/WifiP2pManager(13241): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.671 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(13241): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(23912): Ignored { when=-1ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(23525): Ignored { when=0 realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(24252): Ignored { when=-1ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(23525): Ignored { when=-1ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(24252): Ignored { when=0 realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.672 D/WifiP2pManager(21125): Ignored { when=0 realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(13241): Ignored { when=0 realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(24252): Ignored { when=-1ms realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(24252): Ignored { when=-1ms realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(22780): Ignored { when=-1ms realwhen=3118411045 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(23912): Ignored { when=-2ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(23912): Ignored { when=-2ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411046 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(23912): Ignored { when=0 realwhen=3118411046 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.673 D/WifiP2pManager(23525): Ignored { when=-2ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.674 D/WifiP2pManager(13241): Ignored { when=-3ms realwhen=3118411044 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.674 D/WifiP2pManager(13241): Ignored { when=-1ms realwhen=3118411046 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.674 D/WifiP2pManager(24252): Ignored { when=-1ms realwhen=3118411046 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.674 D/WifiP2pManager(13241): Ignored { when=-1ms realwhen=3118411046 isVsync=false isAsynchronous=false what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 15:55:57.702 I/WifiP2pService(23525): InactiveState139310
+12-31 15:55:57.703 I/WifiP2pService(23525): P2pEnabledState when=3118411075 what=139310 arg1=0 arg2=50
+12-31 15:55:57.703 I/WifiP2pService(23525): P2pEnabledState discover services
+12-31 15:55:57.705 I/WifiP2pService(23525): discovery change broadcast true
+12-31 15:55:57.705 I/WifiP2pService(23525): InactiveState139265
+12-31 15:55:57.705 I/WifiP2pService(23525): P2pEnabledState when=3118411078 what=139265 arg1=0 arg2=52
+12-31 15:55:57.708 I/WifiP2pService(23525): InactiveState139283
+12-31 15:55:57.708 I/WifiP2pService(23525): P2pEnabledState when=3118411081 what=139283 arg1=0 arg2=53
+12-31 15:55:57.708 I/WifiP2pService(23525): DefaultStatewhen=3118411081 what=139283 arg1=0 arg2=53
+12-31 15:55:59.782 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:56:00.811 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:56:02.160 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:56:03.240 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:56:04.916 I/flutter ( 8879): NearbyTrace snap trace=bc122c89 phase=failed path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=cancelled order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 15:56:05.739 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=-/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:06.242 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=-/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.560 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=-/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.650 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=-/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.654 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=90000/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.657 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=89999/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:08.012 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=89644/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:09.596 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=88061/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:10.727 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=86930/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:12.108 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=85551/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:12.568 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=85091/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:12.591 I/WifiP2pService(23525): InactiveState139304
+12-31 15:56:12.591 I/WifiP2pService(23525): P2pEnabledState when=3118425964 what=139304 arg1=0 arg2=54
+12-31 15:56:12.591 I/WifiP2pService(23525): P2pEnabledState remove service request
+12-31 15:56:12.592 I/WifiP2pService(23525): InactiveState139268
+12-31 15:56:12.598 I/WifiP2pService(23525): InactiveState147493
+12-31 15:56:12.598 I/WifiP2pService(23525): P2pEnabledState when=3118425967 what=147493 arg1=0 arg2=0
+12-31 15:56:12.598 I/WifiP2pService(23525): discovery change broadcast false
+12-31 15:56:12.598 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=85058/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:27.978 D/DhcpClient(23525): Received packet: ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:56:27.979 I/DhcpClient(23525): DhcpBoundState 0CMD_RECEIVED_PACKET 0 0 ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:56:30.045 D/DhcpClient(23525): Received packet: ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:56:30.046 I/DhcpClient(23525): DhcpBoundState -1CMD_RECEIVED_PACKET 0 0 ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:56:38.141 D/DhcpClient(23525): Received packet: ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:56:38.147 I/DhcpClient(23525): DhcpBoundState -3CMD_RECEIVED_PACKET 0 0 ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:56:41.036 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/0/0 budget=56620/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:41.088 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/0/0 budget=56617/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.303 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/150000/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.315 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/149995/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.377 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/149983/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.382 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/20000/149976/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.494 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/19834/149810/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.926 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/19403/149379/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.943 I/WifiP2pService(23525): InactiveState139268
+12-31 15:56:44.946 I/WifiP2pService(23525): InactiveState139287
+12-31 15:56:44.946 I/WifiP2pService(23525): P2pEnabledState when=3118458319 what=139287 arg1=0 arg2=57
+12-31 15:56:44.946 I/WifiP2pService(23525): DefaultStatewhen=3118458319 what=139287 arg1=0 arg2=57
+12-31 15:56:44.980 I/WifiP2pManager( 8879): connect, pid:8879, tid:8879, uid:11518
+12-31 15:56:44.981 I/WifiP2pService(23525): InactiveState139271
+12-31 15:56:44.994 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/19336/149312/- lan=0:- handoff=0 terminal=0
+12-31 15:56:45.005 I/WifiP2pService(23525): InactiveState sending connect
+12-31 15:56:45.014 I/WifiP2pService(23525): sending p2pPeers change broadcast
+12-31 15:56:45.018 I/WifiP2pService(23525): getCallingPid pid=8879 pkg=org.localsend.localsend_app.debug
+12-31 15:56:45.019 I/WifiP2pService(23525): GroupCreatingState
+12-31 15:56:45.021 I/WifiP2pService(23525): GroupNegotiationState
+12-31 15:56:45.021 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118458394 what=139283 arg1=0 arg2=62
+12-31 15:56:45.021 I/WifiP2pService(23525): GroupCreatingStatewhen=3118458394 what=139283 arg1=0 arg2=62
+12-31 15:56:45.021 I/WifiP2pService(23525): P2pEnabledState when=3118458394 what=139283 arg1=0 arg2=62
+12-31 15:56:45.021 I/WifiP2pService(23525): DefaultStatewhen=3118458394 what=139283 arg1=0 arg2=62
+12-31 15:56:45.329 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118458701 what=139285 arg1=0 arg2=60
+12-31 15:56:45.329 I/WifiP2pService(23525): GroupCreatingStatewhen=3118458701 what=139285 arg1=0 arg2=60
+12-31 15:56:45.329 I/WifiP2pService(23525): P2pEnabledState when=3118458701 what=139285 arg1=0 arg2=60
+12-31 15:56:45.329 I/WifiP2pService(23525): DefaultStatewhen=3118458701 what=139285 arg1=0 arg2=60
+12-31 15:56:45.730 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118459103 what=139285 arg1=0 arg2=61
+12-31 15:56:45.731 I/WifiP2pService(23525): GroupCreatingStatewhen=3118459103 what=139285 arg1=0 arg2=61
+12-31 15:56:45.731 I/WifiP2pService(23525): P2pEnabledState when=3118459103 what=139285 arg1=0 arg2=61
+12-31 15:56:45.731 I/WifiP2pService(23525): DefaultStatewhen=3118459103 what=139285 arg1=0 arg2=61
+12-31 15:56:46.131 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118459503 what=139285 arg1=0 arg2=62
+12-31 15:56:46.131 I/WifiP2pService(23525): GroupCreatingStatewhen=3118459503 what=139285 arg1=0 arg2=62
+12-31 15:56:46.131 I/WifiP2pService(23525): P2pEnabledState when=3118459503 what=139285 arg1=0 arg2=62
+12-31 15:56:46.131 I/WifiP2pService(23525): DefaultStatewhen=3118459503 what=139285 arg1=0 arg2=62
+12-31 15:56:46.532 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118459905 what=139285 arg1=0 arg2=63
+12-31 15:56:46.533 I/WifiP2pService(23525): GroupCreatingStatewhen=3118459905 what=139285 arg1=0 arg2=63
+12-31 15:56:46.533 I/WifiP2pService(23525): P2pEnabledState when=3118459905 what=139285 arg1=0 arg2=63
+12-31 15:56:46.533 I/WifiP2pService(23525): DefaultStatewhen=3118459905 what=139285 arg1=0 arg2=63
+12-31 15:56:46.934 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118460306 what=139285 arg1=0 arg2=64
+12-31 15:56:46.935 I/WifiP2pService(23525): GroupCreatingStatewhen=3118460306 what=139285 arg1=0 arg2=64
+12-31 15:56:46.935 I/WifiP2pService(23525): P2pEnabledState when=3118460306 what=139285 arg1=0 arg2=64
+12-31 15:56:46.935 I/WifiP2pService(23525): DefaultStatewhen=3118460306 what=139285 arg1=0 arg2=64
+12-31 15:56:47.186 I/wpa_supplicant(29946): P2P-GROUP-STARTED p2p0 client ssid="DIRECT-YL-6vwCe3I0xKIB" freq=2462 go_dev_addr=ba:**:**:**:b6:89
+12-31 15:56:47.202 I/WifiP2pService(23525): GroupNegotiationStatewhen=3118460574 what=147485 arg1=0 arg2=0
+12-31 15:56:47.202 I/WifiP2pService(23525): GroupNegotiationState group started
+12-31 15:56:47.225 E/WifiP2pService(23525): try to judge groupOwner is valid or not
+12-31 15:56:47.225 I/WifiP2pService(23525): sending p2pPeers change broadcast
+12-31 15:56:47.226 W/WifiP2pService(23525): Unknown group owner Device: 
+12-31 15:56:47.226 W/WifiP2pService(23525):  primary type: 10-0050F204-5
+12-31 15:56:47.226 W/WifiP2pService(23525):  secondary type: null
+12-31 15:56:47.226 W/WifiP2pService(23525):  wps: 0
+12-31 15:56:47.226 W/WifiP2pService(23525):  grpcapab: 0
+12-31 15:56:47.226 W/WifiP2pService(23525):  devcapab: 0
+12-31 15:56:47.226 W/WifiP2pService(23525):  status: 0
+12-31 15:56:47.226 W/WifiP2pService(23525):  wfdInfo: null
+12-31 15:56:47.226 I/WifiP2pService(23525): GroupCreatedState
+12-31 15:56:47.227 I/WifiP2pService(23525): sending this device change broadcast, callerPid:8879
+12-31 15:56:47.234 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460607 what=139283 arg1=0 arg2=63
+12-31 15:56:47.235 I/WifiP2pService(23525): P2pEnabledState when=3118460607 what=139283 arg1=0 arg2=63
+12-31 15:56:47.235 I/WifiP2pService(23525): DefaultStatewhen=3118460607 what=139283 arg1=0 arg2=63
+12-31 15:56:47.249 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460622 what=139287 arg1=0 arg2=3
+12-31 15:56:47.249 I/WifiP2pService(23525): P2pEnabledState when=3118460622 what=139287 arg1=0 arg2=3
+12-31 15:56:47.249 I/WifiP2pService(23525): DefaultStatewhen=3118460622 what=139287 arg1=0 arg2=3
+12-31 15:56:47.249 I/HwActiveModeWarden(23525): handleP2pConnectedChangedAction set mP2pGroupCreated
+12-31 15:56:47.252 I/WifiP2pService(23525): getMessenger: uid=1000, binder=android.os.BinderProxy@a3948ec, messenger=android.os.Messenger@20e0eef
+12-31 15:56:47.252 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460625 what=143376 arg1=0 arg2=0
+12-31 15:56:47.252 I/WifiP2pService(23525): P2pEnabledState when=3118460625 what=143376 arg1=0 arg2=0
+12-31 15:56:47.254 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460627 what=139287 arg1=0 arg2=3
+12-31 15:56:47.254 I/WifiP2pService(23525): P2pEnabledState when=3118460627 what=139287 arg1=0 arg2=3
+12-31 15:56:47.254 I/WifiP2pService(23525): DefaultStatewhen=3118460627 what=139287 arg1=0 arg2=3
+12-31 15:56:47.255 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460627 what=139287 arg1=0 arg2=27
+12-31 15:56:47.255 I/WifiP2pService(23525): P2pEnabledState when=3118460627 what=139287 arg1=0 arg2=27
+12-31 15:56:47.255 I/WifiP2pService(23525): DefaultStatewhen=3118460627 what=139287 arg1=0 arg2=27
+12-31 15:56:47.255 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460628 what=139360 arg1=0 arg2=0
+12-31 15:56:47.255 I/WifiP2pService(23525): P2pEnabledState when=3118460628 what=139360 arg1=0 arg2=0
+12-31 15:56:47.255 I/WifiP2pService(23525): DefaultStatewhen=3118460628 what=139360 arg1=0 arg2=0
+12-31 15:56:47.255 I/WifiP2pService(23525): add a new client
+12-31 15:56:47.255 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460628 what=139287 arg1=0 arg2=1
+12-31 15:56:47.255 I/WifiP2pService(23525): P2pEnabledState when=3118460628 what=139287 arg1=0 arg2=1
+12-31 15:56:47.255 I/WifiP2pService(23525): DefaultStatewhen=3118460628 what=139287 arg1=0 arg2=1
+12-31 15:56:47.260 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460631 what=143390 arg1=0 arg2=0
+12-31 15:56:47.263 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460636 what=139287 arg1=0 arg2=6
+12-31 15:56:47.263 I/WifiP2pService(23525): P2pEnabledState when=3118460636 what=139287 arg1=0 arg2=6
+12-31 15:56:47.264 I/WifiP2pService(23525): DefaultStatewhen=3118460636 what=139287 arg1=0 arg2=6
+12-31 15:56:47.265 I/WifiP2pService(23525): getMessenger: uid=1000, binder=android.os.BinderProxy@ce807d8, messenger=android.os.Messenger@20e0eef
+12-31 15:56:47.266 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460638 what=143376 arg1=0 arg2=0
+12-31 15:56:47.266 I/WifiP2pService(23525): P2pEnabledState when=3118460638 what=143376 arg1=0 arg2=0
+12-31 15:56:47.267 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460640 what=139360 arg1=0 arg2=0
+12-31 15:56:47.267 I/WifiP2pService(23525): P2pEnabledState when=3118460640 what=139360 arg1=0 arg2=0
+12-31 15:56:47.267 I/WifiP2pService(23525): DefaultStatewhen=3118460640 what=139360 arg1=0 arg2=0
+12-31 15:56:47.267 I/WifiP2pService(23525): add a new client
+12-31 15:56:47.267 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460640 what=139287 arg1=0 arg2=1
+12-31 15:56:47.267 I/WifiP2pService(23525): P2pEnabledState when=3118460640 what=139287 arg1=0 arg2=1
+12-31 15:56:47.268 I/WifiP2pService(23525): DefaultStatewhen=3118460640 what=139287 arg1=0 arg2=1
+12-31 15:56:47.289 D/DhcpClient(23525): Received packet: 32:xx:5c:xx:f9:xx OFFER, ip /192.168.49.xxx, mask /255.255.255.0, DNS servers: /192.168.49.xxx , gateways [/192.168.49.1], lease time 3599, domain null
+12-31 15:56:47.289 I/DhcpClient(23525): DhcpInitState 0CMD_RECEIVED_PACKET 0 0 32:xx:5c:xx:f9:xx OFFER, ip /192.168.49.xxx, mask /255.255.255.0, DNS servers: /192.168.49.xxx , gateways [/192.168.49.1], lease time 3599, domain null
+12-31 15:56:47.290 I/DhcpClient(23525): Received packet.
+12-31 15:56:47.290 D/DhcpClient(23525): Got pending lease: android.net.networkstack.DhcpResults@a6f3e16 DHCP server xxx.xxx.xxx.xxx/xx Vendor info ANDROID_METERED lease 3599 seconds Servername 
+12-31 15:56:47.290 I/DhcpClient(23525): Dhcpoffer count is 1
+12-31 15:56:47.315 D/DhcpClient(23525): Received packet: 32:xx:5c:xx:f9:xx ACK: your new IP /192.168.49.xxx, netmask /255.255.255.0, gateways [/192.168.49.1] DNS servers: /192.168.49.xxx , lease time 3599
+12-31 15:56:47.315 I/DhcpClient(23525): DhcpRequestingState 0CMD_RECEIVED_PACKET 0 0 32:xx:5c:xx:f9:xx ACK: your new IP /192.168.49.xxx, netmask /255.255.255.0, gateways [/192.168.49.1] DNS servers: /192.168.49.xxx , lease time 3599
+12-31 15:56:47.316 I/DhcpClient(23525): Received packet.
+12-31 15:56:47.316 I/DhcpClient(23525): Received ACK, returning to fast ARP checking
+12-31 15:56:47.333 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460706 what=139285 arg1=0 arg2=65
+12-31 15:56:47.334 I/WifiP2pService(23525): P2pEnabledState when=3118460706 what=139285 arg1=0 arg2=65
+12-31 15:56:47.334 I/WifiP2pService(23525): DefaultStatewhen=3118460706 what=139285 arg1=0 arg2=65
+12-31 15:56:47.371 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460744 what=143391 arg1=0 arg2=0
+12-31 15:56:47.373 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460744 what=143392 arg1=0 arg2=0
+12-31 15:56:47.390 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460762 what=143393 arg1=0 arg2=0
+12-31 15:56:47.390 I/WifiP2pService(23525): mDhcpResultsParcelable: com.android.wifi.x.android.net.DhcpResultsParcelable{baseConfiguration: IP address xxx.xxx.xxx.xxx/xx Gateway xxx.xxx.xxx.xxx/xx  DNS servers: [ xxx.xxx.xxx.xxx/xx ] Domains , leaseDuration: 3599, mtu: 0, serverAddress: 192.168.49.1, vendorInfo: ANDROID_METERED, serverHostName: , captivePortalApiUrl: null}
+12-31 15:56:47.436 E/WifiP2pService(23525): Failed to add iface to local network
+12-31 15:56:47.437 I/WifiP2pService(23525): sending p2p connection changed broadcast, callerPid:8879
+12-31 15:56:47.443 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460816 what=139287 arg1=0 arg2=8
+12-31 15:56:47.444 I/WifiP2pService(23525): P2pEnabledState when=3118460816 what=139287 arg1=0 arg2=8
+12-31 15:56:47.444 I/WifiP2pService(23525): DefaultStatewhen=3118460816 what=139287 arg1=0 arg2=8
+12-31 15:56:47.452 I/WifiP2pService(23525): getMessenger: uid=1000, binder=android.os.BinderProxy@7201e8f, messenger=android.os.Messenger@20e0eef
+12-31 15:56:47.453 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460825 what=143376 arg1=0 arg2=0
+12-31 15:56:47.454 I/WifiP2pService(23525): P2pEnabledState when=3118460825 what=143376 arg1=0 arg2=0
+12-31 15:56:47.463 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460835 what=139360 arg1=0 arg2=0
+12-31 15:56:47.463 I/WifiP2pService(23525): P2pEnabledState when=3118460835 what=139360 arg1=0 arg2=0
+12-31 15:56:47.463 I/WifiP2pService(23525): DefaultStatewhen=3118460835 what=139360 arg1=0 arg2=0
+12-31 15:56:47.464 I/WifiP2pService(23525): add a new client
+12-31 15:56:47.464 I/WifiP2pService(23525): GroupCreatedStatewhen=3118460835 what=139287 arg1=0 arg2=1
+12-31 15:56:47.464 I/WifiP2pService(23525): P2pEnabledState when=3118460835 what=139287 arg1=0 arg2=1
+12-31 15:56:47.464 I/WifiP2pService(23525): DefaultStatewhen=3118460835 what=139287 arg1=0 arg2=1
+12-31 15:56:47.735 I/WifiP2pService(23525): GroupCreatedStatewhen=3118461108 what=139285 arg1=0 arg2=66
+12-31 15:56:47.736 I/WifiP2pService(23525): P2pEnabledState when=3118461108 what=139285 arg1=0 arg2=66
+12-31 15:56:47.736 I/WifiP2pService(23525): DefaultStatewhen=3118461108 what=139285 arg1=0 arg2=66
+12-31 15:56:47.748 I/WifiP2pService(23525): GroupCreatedStatewhen=3118461120 what=139287 arg1=0 arg2=67
+12-31 15:56:47.748 I/WifiP2pService(23525): P2pEnabledState when=3118461120 what=139287 arg1=0 arg2=67
+12-31 15:56:47.748 I/WifiP2pService(23525): DefaultStatewhen=3118461120 what=139287 arg1=0 arg2=67
+12-31 15:56:47.782 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/16551/146527/- lan=0:- handoff=0 terminal=0
+12-31 15:56:47.990 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=binding path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/146325/- lan=0:- handoff=0 terminal=0
+12-31 15:56:48.317 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=true fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/145983/- lan=0:- handoff=0 terminal=0
+12-31 15:56:48.320 I/flutter ( 8879): NearbyTrace target trace=89a61afb path=direct epoch=0 role=1 host=set port=53317 lease=set
+12-31 15:56:48.544 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=true fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/145888/- lan=0:- handoff=0 terminal=0
+12-31 15:56:49.767 I/WifiP2pService(23525): GroupCreatedStatewhen=3118463139 what=139285 arg1=0 arg2=68
+12-31 15:56:49.767 I/WifiP2pService(23525): P2pEnabledState when=3118463139 what=139285 arg1=0 arg2=68
+12-31 15:56:49.767 I/WifiP2pService(23525): DefaultStatewhen=3118463139 what=139285 arg1=0 arg2=68
+12-31 15:56:51.769 I/WifiP2pService(23525): GroupCreatedStatewhen=3118465141 what=139285 arg1=0 arg2=69
+12-31 15:56:51.769 I/WifiP2pService(23525): P2pEnabledState when=3118465141 what=139285 arg1=0 arg2=69
+12-31 15:56:51.770 I/WifiP2pService(23525): DefaultStatewhen=3118465141 what=139285 arg1=0 arg2=69
+12-31 15:56:53.769 I/WifiP2pService(23525): GroupCreatedStatewhen=3118467141 what=139285 arg1=0 arg2=70
+12-31 15:56:53.769 I/WifiP2pService(23525): P2pEnabledState when=3118467141 what=139285 arg1=0 arg2=70
+12-31 15:56:53.769 I/WifiP2pService(23525): DefaultStatewhen=3118467141 what=139285 arg1=0 arg2=70
+12-31 15:56:55.771 I/WifiP2pService(23525): GroupCreatedStatewhen=3118469143 what=139285 arg1=0 arg2=71
+12-31 15:56:55.772 I/WifiP2pService(23525): P2pEnabledState when=3118469143 what=139285 arg1=0 arg2=71
+12-31 15:56:55.772 I/WifiP2pService(23525): DefaultStatewhen=3118469143 what=139285 arg1=0 arg2=71
+12-31 15:56:57.773 I/WifiP2pService(23525): GroupCreatedStatewhen=3118471145 what=139285 arg1=0 arg2=72
+12-31 15:56:57.773 I/WifiP2pService(23525): P2pEnabledState when=3118471145 what=139285 arg1=0 arg2=72
+12-31 15:56:57.773 I/WifiP2pService(23525): DefaultStatewhen=3118471145 what=139285 arg1=0 arg2=72
+12-31 15:56:59.775 I/WifiP2pService(23525): GroupCreatedStatewhen=3118473147 what=139285 arg1=0 arg2=73
+12-31 15:56:59.776 I/WifiP2pService(23525): P2pEnabledState when=3118473147 what=139285 arg1=0 arg2=73
+12-31 15:56:59.776 I/WifiP2pService(23525): DefaultStatewhen=3118473147 what=139285 arg1=0 arg2=73
+12-31 15:57:01.774 I/WifiP2pService(23525): GroupCreatedStatewhen=3118475147 what=139285 arg1=0 arg2=74
+12-31 15:57:01.775 I/WifiP2pService(23525): P2pEnabledState when=3118475147 what=139285 arg1=0 arg2=74
+12-31 15:57:01.775 I/WifiP2pService(23525): DefaultStatewhen=3118475147 what=139285 arg1=0 arg2=74
+12-31 15:57:03.776 I/WifiP2pService(23525): GroupCreatedStatewhen=3118477149 what=139285 arg1=0 arg2=75
+12-31 15:57:03.776 I/WifiP2pService(23525): P2pEnabledState when=3118477149 what=139285 arg1=0 arg2=75
+12-31 15:57:03.777 I/WifiP2pService(23525): DefaultStatewhen=3118477149 what=139285 arg1=0 arg2=75
+12-31 15:57:05.777 I/WifiP2pService(23525): GroupCreatedStatewhen=3118479150 what=139285 arg1=0 arg2=76
+12-31 15:57:05.778 I/WifiP2pService(23525): P2pEnabledState when=3118479150 what=139285 arg1=0 arg2=76
+12-31 15:57:05.778 I/WifiP2pService(23525): DefaultStatewhen=3118479150 what=139285 arg1=0 arg2=76
+12-31 15:57:07.779 I/WifiP2pService(23525): GroupCreatedStatewhen=3118481151 what=139285 arg1=0 arg2=77
+12-31 15:57:07.779 I/WifiP2pService(23525): P2pEnabledState when=3118481151 what=139285 arg1=0 arg2=77
+12-31 15:57:07.779 I/WifiP2pService(23525): DefaultStatewhen=3118481151 what=139285 arg1=0 arg2=77
+12-31 15:57:09.780 I/WifiP2pService(23525): GroupCreatedStatewhen=3118483152 what=139285 arg1=0 arg2=78
+12-31 15:57:09.780 I/WifiP2pService(23525): P2pEnabledState when=3118483152 what=139285 arg1=0 arg2=78
+12-31 15:57:09.781 I/WifiP2pService(23525): DefaultStatewhen=3118483152 what=139285 arg1=0 arg2=78
+12-31 15:57:11.783 I/WifiP2pService(23525): GroupCreatedStatewhen=3118485155 what=139285 arg1=0 arg2=79
+12-31 15:57:11.783 I/WifiP2pService(23525): P2pEnabledState when=3118485155 what=139285 arg1=0 arg2=79
+12-31 15:57:11.783 I/WifiP2pService(23525): DefaultStatewhen=3118485155 what=139285 arg1=0 arg2=79
+12-31 15:57:13.784 I/WifiP2pService(23525): GroupCreatedStatewhen=3118487156 what=139285 arg1=0 arg2=80
+12-31 15:57:13.784 I/WifiP2pService(23525): P2pEnabledState when=3118487156 what=139285 arg1=0 arg2=80
+12-31 15:57:13.784 I/WifiP2pService(23525): DefaultStatewhen=3118487156 what=139285 arg1=0 arg2=80
+12-31 15:57:15.787 I/WifiP2pService(23525): GroupCreatedStatewhen=3118489160 what=139285 arg1=0 arg2=81
+12-31 15:57:15.787 I/WifiP2pService(23525): P2pEnabledState when=3118489160 what=139285 arg1=0 arg2=81
+12-31 15:57:15.787 I/WifiP2pService(23525): DefaultStatewhen=3118489160 what=139285 arg1=0 arg2=81
+12-31 15:57:17.788 I/WifiP2pService(23525): GroupCreatedStatewhen=3118491160 what=139285 arg1=0 arg2=82
+12-31 15:57:17.788 I/WifiP2pService(23525): P2pEnabledState when=3118491160 what=139285 arg1=0 arg2=82
+12-31 15:57:17.788 I/WifiP2pService(23525): DefaultStatewhen=3118491160 what=139285 arg1=0 arg2=82
+12-31 15:57:19.789 I/WifiP2pService(23525): GroupCreatedStatewhen=3118493162 what=139285 arg1=0 arg2=83
+12-31 15:57:19.790 I/WifiP2pService(23525): P2pEnabledState when=3118493162 what=139285 arg1=0 arg2=83
+12-31 15:57:19.790 I/WifiP2pService(23525): DefaultStatewhen=3118493162 what=139285 arg1=0 arg2=83
+12-31 15:57:21.791 I/WifiP2pService(23525): GroupCreatedStatewhen=3118495163 what=139285 arg1=0 arg2=84
+12-31 15:57:21.791 I/WifiP2pService(23525): P2pEnabledState when=3118495163 what=139285 arg1=0 arg2=84
+12-31 15:57:21.792 I/WifiP2pService(23525): DefaultStatewhen=3118495163 what=139285 arg1=0 arg2=84
+12-31 15:57:23.792 I/WifiP2pService(23525): GroupCreatedStatewhen=3118497164 what=139285 arg1=0 arg2=85
+12-31 15:57:23.792 I/WifiP2pService(23525): P2pEnabledState when=3118497164 what=139285 arg1=0 arg2=85
+12-31 15:57:23.792 I/WifiP2pService(23525): DefaultStatewhen=3118497164 what=139285 arg1=0 arg2=85
+12-31 15:57:25.792 I/WifiP2pService(23525): GroupCreatedStatewhen=3118499165 what=139285 arg1=0 arg2=86
+12-31 15:57:25.792 I/WifiP2pService(23525): P2pEnabledState when=3118499165 what=139285 arg1=0 arg2=86
+12-31 15:57:25.793 I/WifiP2pService(23525): DefaultStatewhen=3118499165 what=139285 arg1=0 arg2=86
+12-31 15:57:27.793 I/WifiP2pService(23525): GroupCreatedStatewhen=3118501166 what=139285 arg1=0 arg2=87
+12-31 15:57:27.793 I/WifiP2pService(23525): P2pEnabledState when=3118501166 what=139285 arg1=0 arg2=87
+12-31 15:57:27.794 I/WifiP2pService(23525): DefaultStatewhen=3118501166 what=139285 arg1=0 arg2=87
+12-31 15:57:29.795 I/WifiP2pService(23525): GroupCreatedStatewhen=3118503167 what=139285 arg1=0 arg2=88
+12-31 15:57:29.795 I/WifiP2pService(23525): P2pEnabledState when=3118503167 what=139285 arg1=0 arg2=88
+12-31 15:57:29.795 I/WifiP2pService(23525): DefaultStatewhen=3118503167 what=139285 arg1=0 arg2=88
+12-31 15:57:31.796 I/WifiP2pService(23525): GroupCreatedStatewhen=3118505168 what=139285 arg1=0 arg2=89
+12-31 15:57:31.796 I/WifiP2pService(23525): P2pEnabledState when=3118505168 what=139285 arg1=0 arg2=89
+12-31 15:57:31.796 I/WifiP2pService(23525): DefaultStatewhen=3118505168 what=139285 arg1=0 arg2=89
+12-31 15:57:33.797 I/WifiP2pService(23525): GroupCreatedStatewhen=3118507169 what=139285 arg1=0 arg2=90
+12-31 15:57:33.797 I/WifiP2pService(23525): P2pEnabledState when=3118507169 what=139285 arg1=0 arg2=90
+12-31 15:57:33.798 I/WifiP2pService(23525): DefaultStatewhen=3118507169 what=139285 arg1=0 arg2=90
+12-31 15:57:35.052 D/DhcpClient(23525): Received packet: ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:57:35.055 I/DhcpClient(23525): DhcpBoundState -2CMD_RECEIVED_PACKET 0 0 ac:xx:8e:xx:db:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:57:35.798 I/WifiP2pService(23525): GroupCreatedStatewhen=3118509170 what=139285 arg1=0 arg2=91
+12-31 15:57:35.798 I/WifiP2pService(23525): P2pEnabledState when=3118509170 what=139285 arg1=0 arg2=91
+12-31 15:57:35.799 I/WifiP2pService(23525): DefaultStatewhen=3118509170 what=139285 arg1=0 arg2=91
+12-31 15:57:37.799 I/WifiP2pService(23525): GroupCreatedStatewhen=3118511171 what=139285 arg1=0 arg2=92
+12-31 15:57:37.799 I/WifiP2pService(23525): P2pEnabledState when=3118511171 what=139285 arg1=0 arg2=92
+12-31 15:57:37.800 I/WifiP2pService(23525): DefaultStatewhen=3118511171 what=139285 arg1=0 arg2=92
+12-31 15:57:39.802 I/WifiP2pService(23525): GroupCreatedStatewhen=3118513174 what=139285 arg1=0 arg2=93
+12-31 15:57:39.802 I/WifiP2pService(23525): P2pEnabledState when=3118513174 what=139285 arg1=0 arg2=93
+12-31 15:57:39.802 I/WifiP2pService(23525): DefaultStatewhen=3118513174 what=139285 arg1=0 arg2=93
+12-31 15:57:41.803 I/WifiP2pService(23525): GroupCreatedStatewhen=3118515176 what=139285 arg1=0 arg2=94
+12-31 15:57:41.804 I/WifiP2pService(23525): P2pEnabledState when=3118515176 what=139285 arg1=0 arg2=94
+12-31 15:57:41.804 I/WifiP2pService(23525): DefaultStatewhen=3118515176 what=139285 arg1=0 arg2=94
+12-31 15:57:43.804 I/WifiP2pService(23525): GroupCreatedStatewhen=3118517177 what=139285 arg1=0 arg2=95
+12-31 15:57:43.805 I/WifiP2pService(23525): P2pEnabledState when=3118517177 what=139285 arg1=0 arg2=95
+12-31 15:57:43.805 I/WifiP2pService(23525): DefaultStatewhen=3118517177 what=139285 arg1=0 arg2=95
+12-31 15:57:45.805 I/WifiP2pService(23525): GroupCreatedStatewhen=3118519177 what=139285 arg1=0 arg2=96
+12-31 15:57:45.805 I/WifiP2pService(23525): P2pEnabledState when=3118519177 what=139285 arg1=0 arg2=96
+12-31 15:57:45.805 I/WifiP2pService(23525): DefaultStatewhen=3118519177 what=139285 arg1=0 arg2=96
+12-31 15:57:47.808 I/WifiP2pService(23525): GroupCreatedStatewhen=3118521180 what=139285 arg1=0 arg2=97
+12-31 15:57:47.809 I/WifiP2pService(23525): P2pEnabledState when=3118521180 what=139285 arg1=0 arg2=97
+12-31 15:57:47.809 I/WifiP2pService(23525): DefaultStatewhen=3118521180 what=139285 arg1=0 arg2=97
+12-31 15:57:49.809 I/WifiP2pService(23525): GroupCreatedStatewhen=3118523181 what=139285 arg1=0 arg2=98
+12-31 15:57:49.809 I/WifiP2pService(23525): P2pEnabledState when=3118523181 what=139285 arg1=0 arg2=98
+12-31 15:57:49.809 I/WifiP2pService(23525): DefaultStatewhen=3118523181 what=139285 arg1=0 arg2=98
+12-31 15:57:51.810 I/WifiP2pService(23525): GroupCreatedStatewhen=3118525182 what=139285 arg1=0 arg2=99
+12-31 15:57:51.810 I/WifiP2pService(23525): P2pEnabledState when=3118525182 what=139285 arg1=0 arg2=99
+12-31 15:57:51.810 I/WifiP2pService(23525): DefaultStatewhen=3118525182 what=139285 arg1=0 arg2=99
+12-31 15:57:53.809 I/WifiP2pService(23525): GroupCreatedStatewhen=3118527182 what=139285 arg1=0 arg2=100
+12-31 15:57:53.810 I/WifiP2pService(23525): P2pEnabledState when=3118527182 what=139285 arg1=0 arg2=100
+12-31 15:57:53.810 I/WifiP2pService(23525): DefaultStatewhen=3118527182 what=139285 arg1=0 arg2=100
+12-31 15:57:55.527 D/DhcpClient(23525): Received packet: a0:xx:65:xx:eb:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:57:55.529 I/DhcpClient(23525): DhcpBoundState 0CMD_RECEIVED_PACKET 0 0 a0:xx:65:xx:eb:xx ACK: your new IP /10.1.8.xxx, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.xxx null , lease time 3600
+12-31 15:57:55.812 I/WifiP2pService(23525): GroupCreatedStatewhen=3118529184 what=139285 arg1=0 arg2=101
+12-31 15:57:55.812 I/WifiP2pService(23525): P2pEnabledState when=3118529184 what=139285 arg1=0 arg2=101
+12-31 15:57:55.812 I/WifiP2pService(23525): DefaultStatewhen=3118529184 what=139285 arg1=0 arg2=101
+12-31 15:57:57.813 I/WifiP2pService(23525): GroupCreatedStatewhen=3118531185 what=139285 arg1=0 arg2=102
+12-31 15:57:57.813 I/WifiP2pService(23525): P2pEnabledState when=3118531185 what=139285 arg1=0 arg2=102
+12-31 15:57:57.814 I/WifiP2pService(23525): DefaultStatewhen=3118531185 what=139285 arg1=0 arg2=102
+12-31 15:57:59.814 I/WifiP2pService(23525): GroupCreatedStatewhen=3118533187 what=139285 arg1=0 arg2=103
+12-31 15:57:59.815 I/WifiP2pService(23525): P2pEnabledState when=3118533187 what=139285 arg1=0 arg2=103
+12-31 15:57:59.815 I/WifiP2pService(23525): DefaultStatewhen=3118533187 what=139285 arg1=0 arg2=103
+12-31 15:58:01.816 I/WifiP2pService(23525): GroupCreatedStatewhen=3118535189 what=139285 arg1=0 arg2=104
+12-31 15:58:01.816 I/WifiP2pService(23525): P2pEnabledState when=3118535189 what=139285 arg1=0 arg2=104
+12-31 15:58:01.816 I/WifiP2pService(23525): DefaultStatewhen=3118535189 what=139285 arg1=0 arg2=104
+12-31 15:58:03.817 I/WifiP2pService(23525): GroupCreatedStatewhen=3118537190 what=139285 arg1=0 arg2=105
+12-31 15:58:03.818 I/WifiP2pService(23525): P2pEnabledState when=3118537190 what=139285 arg1=0 arg2=105
+12-31 15:58:03.819 I/WifiP2pService(23525): DefaultStatewhen=3118537190 what=139285 arg1=0 arg2=105
+12-31 15:58:05.818 I/WifiP2pService(23525): GroupCreatedStatewhen=3118539190 what=139285 arg1=0 arg2=106
+12-31 15:58:05.818 I/WifiP2pService(23525): P2pEnabledState when=3118539190 what=139285 arg1=0 arg2=106
+12-31 15:58:05.818 I/WifiP2pService(23525): DefaultStatewhen=3118539190 what=139285 arg1=0 arg2=106
+12-31 15:58:07.820 I/WifiP2pService(23525): GroupCreatedStatewhen=3118541192 what=139285 arg1=0 arg2=107
+12-31 15:58:07.820 I/WifiP2pService(23525): P2pEnabledState when=3118541192 what=139285 arg1=0 arg2=107
+12-31 15:58:07.820 I/WifiP2pService(23525): DefaultStatewhen=3118541192 what=139285 arg1=0 arg2=107
+12-31 15:58:09.821 I/WifiP2pService(23525): GroupCreatedStatewhen=3118543193 what=139285 arg1=0 arg2=108
+12-31 15:58:09.821 I/WifiP2pService(23525): P2pEnabledState when=3118543193 what=139285 arg1=0 arg2=108
+12-31 15:58:09.821 I/WifiP2pService(23525): DefaultStatewhen=3118543193 what=139285 arg1=0 arg2=108
+12-31 15:58:11.824 I/WifiP2pService(23525): GroupCreatedStatewhen=3118545196 what=139285 arg1=0 arg2=109
+12-31 15:58:11.825 I/WifiP2pService(23525): P2pEnabledState when=3118545196 what=139285 arg1=0 arg2=109
+12-31 15:58:11.825 I/WifiP2pService(23525): DefaultStatewhen=3118545196 what=139285 arg1=0 arg2=109
+12-31 15:58:13.825 I/WifiP2pService(23525): GroupCreatedStatewhen=3118547198 what=139285 arg1=0 arg2=110
+12-31 15:58:13.825 I/WifiP2pService(23525): P2pEnabledState when=3118547198 what=139285 arg1=0 arg2=110
+12-31 15:58:13.825 I/WifiP2pService(23525): DefaultStatewhen=3118547198 what=139285 arg1=0 arg2=110
+12-31 15:58:15.827 I/WifiP2pService(23525): GroupCreatedStatewhen=3118549199 what=139285 arg1=0 arg2=111
+12-31 15:58:15.828 I/WifiP2pService(23525): P2pEnabledState when=3118549199 what=139285 arg1=0 arg2=111
+12-31 15:58:15.828 I/WifiP2pService(23525): DefaultStatewhen=3118549199 what=139285 arg1=0 arg2=111
+12-31 15:58:17.828 I/WifiP2pService(23525): GroupCreatedStatewhen=3118551200 what=139285 arg1=0 arg2=112
+12-31 15:58:17.828 I/WifiP2pService(23525): P2pEnabledState when=3118551200 what=139285 arg1=0 arg2=112
+12-31 15:58:17.829 I/WifiP2pService(23525): DefaultStatewhen=3118551200 what=139285 arg1=0 arg2=112
+12-31 15:58:19.829 I/WifiP2pService(23525): GroupCreatedStatewhen=3118553201 what=139285 arg1=0 arg2=113
+12-31 15:58:19.829 I/WifiP2pService(23525): P2pEnabledState when=3118553201 what=139285 arg1=0 arg2=113
+12-31 15:58:19.829 I/WifiP2pService(23525): DefaultStatewhen=3118553201 what=139285 arg1=0 arg2=113
+12-31 15:58:21.830 I/WifiP2pService(23525): GroupCreatedStatewhen=3118555203 what=139285 arg1=0 arg2=114
+12-31 15:58:21.831 I/WifiP2pService(23525): P2pEnabledState when=3118555203 what=139285 arg1=0 arg2=114
+12-31 15:58:21.831 I/WifiP2pService(23525): DefaultStatewhen=3118555203 what=139285 arg1=0 arg2=114
+12-31 15:58:23.832 I/WifiP2pService(23525): GroupCreatedStatewhen=3118557204 what=139285 arg1=0 arg2=115
+12-31 15:58:23.832 I/WifiP2pService(23525): P2pEnabledState when=3118557204 what=139285 arg1=0 arg2=115
+12-31 15:58:23.832 I/WifiP2pService(23525): DefaultStatewhen=3118557204 what=139285 arg1=0 arg2=115
+12-31 15:58:25.834 I/WifiP2pService(23525): GroupCreatedStatewhen=3118559206 what=139285 arg1=0 arg2=116
+12-31 15:58:25.834 I/WifiP2pService(23525): P2pEnabledState when=3118559206 what=139285 arg1=0 arg2=116
+12-31 15:58:25.834 I/WifiP2pService(23525): DefaultStatewhen=3118559206 what=139285 arg1=0 arg2=116
+12-31 15:58:27.834 I/WifiP2pService(23525): GroupCreatedStatewhen=3118561207 what=139285 arg1=0 arg2=117
+12-31 15:58:27.834 I/WifiP2pService(23525): P2pEnabledState when=3118561207 what=139285 arg1=0 arg2=117
+12-31 15:58:27.835 I/WifiP2pService(23525): DefaultStatewhen=3118561207 what=139285 arg1=0 arg2=117
+12-31 15:58:29.836 I/WifiP2pService(23525): GroupCreatedStatewhen=3118563208 what=139285 arg1=0 arg2=118
+12-31 15:58:29.836 I/WifiP2pService(23525): P2pEnabledState when=3118563208 what=139285 arg1=0 arg2=118
+12-31 15:58:29.836 I/WifiP2pService(23525): DefaultStatewhen=3118563208 what=139285 arg1=0 arg2=118
+12-31 15:58:31.837 I/WifiP2pService(23525): GroupCreatedStatewhen=3118565210 what=139285 arg1=0 arg2=119
+12-31 15:58:31.837 I/WifiP2pService(23525): P2pEnabledState when=3118565210 what=139285 arg1=0 arg2=119
+12-31 15:58:31.837 I/WifiP2pService(23525): DefaultStatewhen=3118565210 what=139285 arg1=0 arg2=119
+12-31 15:58:33.839 I/WifiP2pService(23525): GroupCreatedStatewhen=3118567212 what=139285 arg1=0 arg2=120
+12-31 15:58:33.840 I/WifiP2pService(23525): P2pEnabledState when=3118567212 what=139285 arg1=0 arg2=120
+12-31 15:58:33.840 I/WifiP2pService(23525): DefaultStatewhen=3118567212 what=139285 arg1=0 arg2=120
+12-31 15:58:35.840 I/WifiP2pService(23525): GroupCreatedStatewhen=3118569212 what=139285 arg1=0 arg2=121
+12-31 15:58:35.840 I/WifiP2pService(23525): P2pEnabledState when=3118569212 what=139285 arg1=0 arg2=121
+12-31 15:58:35.840 I/WifiP2pService(23525): DefaultStatewhen=3118569212 what=139285 arg1=0 arg2=121
+12-31 15:58:37.842 I/WifiP2pService(23525): GroupCreatedStatewhen=3118571215 what=139285 arg1=0 arg2=122
+12-31 15:58:37.842 I/WifiP2pService(23525): P2pEnabledState when=3118571215 what=139285 arg1=0 arg2=122
+12-31 15:58:37.842 I/WifiP2pService(23525): DefaultStatewhen=3118571215 what=139285 arg1=0 arg2=122
+12-31 15:58:39.845 I/WifiP2pService(23525): GroupCreatedStatewhen=3118573217 what=139285 arg1=0 arg2=123
+12-31 15:58:39.846 I/WifiP2pService(23525): P2pEnabledState when=3118573217 what=139285 arg1=0 arg2=123
+12-31 15:58:39.846 I/WifiP2pService(23525): DefaultStatewhen=3118573217 what=139285 arg1=0 arg2=123
+12-31 15:58:41.846 I/WifiP2pService(23525): GroupCreatedStatewhen=3118575219 what=139285 arg1=0 arg2=124
+12-31 15:58:41.846 I/WifiP2pService(23525): P2pEnabledState when=3118575219 what=139285 arg1=0 arg2=124
+12-31 15:58:41.846 I/WifiP2pService(23525): DefaultStatewhen=3118575219 what=139285 arg1=0 arg2=124
+12-31 15:58:43.847 I/WifiP2pService(23525): GroupCreatedStatewhen=3118577220 what=139285 arg1=0 arg2=125
+12-31 15:58:43.848 I/WifiP2pService(23525): P2pEnabledState when=3118577220 what=139285 arg1=0 arg2=125
+12-31 15:58:43.848 I/WifiP2pService(23525): DefaultStatewhen=3118577220 what=139285 arg1=0 arg2=125
+12-31 15:58:45.021 I/WifiP2pService(23525): GroupCreatedStatewhen=3118578392 what=143361 arg1=6 arg2=0
+12-31 15:58:45.021 I/WifiP2pService(23525): P2pEnabledState when=3118578392 what=143361 arg1=6 arg2=0
+12-31 15:58:45.021 I/WifiP2pService(23525): DefaultStatewhen=3118578392 what=143361 arg1=6 arg2=0
+12-31 15:58:45.847 I/WifiP2pService(23525): GroupCreatedStatewhen=3118579219 what=139285 arg1=0 arg2=126
+12-31 15:58:45.847 I/WifiP2pService(23525): P2pEnabledState when=3118579219 what=139285 arg1=0 arg2=126
+12-31 15:58:45.848 I/WifiP2pService(23525): DefaultStatewhen=3118579219 what=139285 arg1=0 arg2=126
+12-31 15:58:47.849 I/WifiP2pService(23525): GroupCreatedStatewhen=3118581221 what=139285 arg1=0 arg2=127
+12-31 15:58:47.849 I/WifiP2pService(23525): P2pEnabledState when=3118581221 what=139285 arg1=0 arg2=127
+12-31 15:58:47.850 I/WifiP2pService(23525): DefaultStatewhen=3118581221 what=139285 arg1=0 arg2=127
+12-31 15:58:49.852 I/WifiP2pService(23525): GroupCreatedStatewhen=3118583225 what=139285 arg1=0 arg2=128
+12-31 15:58:49.853 I/WifiP2pService(23525): P2pEnabledState when=3118583225 what=139285 arg1=0 arg2=128
+12-31 15:58:49.853 I/WifiP2pService(23525): DefaultStatewhen=3118583225 what=139285 arg1=0 arg2=128
+12-31 15:58:51.852 I/WifiP2pService(23525): GroupCreatedStatewhen=3118585225 what=139285 arg1=0 arg2=129
+12-31 15:58:51.853 I/WifiP2pService(23525): P2pEnabledState when=3118585225 what=139285 arg1=0 arg2=129
+12-31 15:58:51.853 I/WifiP2pService(23525): DefaultStatewhen=3118585225 what=139285 arg1=0 arg2=129
+12-31 15:58:53.855 I/WifiP2pService(23525): GroupCreatedStatewhen=3118587227 what=139285 arg1=0 arg2=130
+12-31 15:58:53.855 I/WifiP2pService(23525): P2pEnabledState when=3118587227 what=139285 arg1=0 arg2=130
+12-31 15:58:53.855 I/WifiP2pService(23525): DefaultStatewhen=3118587227 what=139285 arg1=0 arg2=130
+12-31 15:58:55.854 I/WifiP2pService(23525): GroupCreatedStatewhen=3118589227 what=139285 arg1=0 arg2=131
+12-31 15:58:55.855 I/WifiP2pService(23525): P2pEnabledState when=3118589227 what=139285 arg1=0 arg2=131
+12-31 15:58:55.855 I/WifiP2pService(23525): DefaultStatewhen=3118589227 what=139285 arg1=0 arg2=131
+12-31 15:58:57.858 I/WifiP2pService(23525): GroupCreatedStatewhen=3118591230 what=139285 arg1=0 arg2=132
+12-31 15:58:57.858 I/WifiP2pService(23525): P2pEnabledState when=3118591230 what=139285 arg1=0 arg2=132
+12-31 15:58:57.858 I/WifiP2pService(23525): DefaultStatewhen=3118591230 what=139285 arg1=0 arg2=132
+12-31 15:58:59.858 I/WifiP2pService(23525): GroupCreatedStatewhen=3118593231 what=139285 arg1=0 arg2=133
+12-31 15:58:59.859 I/WifiP2pService(23525): P2pEnabledState when=3118593231 what=139285 arg1=0 arg2=133
+12-31 15:58:59.859 I/WifiP2pService(23525): DefaultStatewhen=3118593231 what=139285 arg1=0 arg2=133
+12-31 15:59:01.861 I/WifiP2pService(23525): GroupCreatedStatewhen=3118595234 what=139285 arg1=0 arg2=134
+12-31 15:59:01.861 I/WifiP2pService(23525): P2pEnabledState when=3118595234 what=139285 arg1=0 arg2=134
+12-31 15:59:01.862 I/WifiP2pService(23525): DefaultStatewhen=3118595234 what=139285 arg1=0 arg2=134
+12-31 15:59:03.864 I/WifiP2pService(23525): GroupCreatedStatewhen=3118597236 what=139285 arg1=0 arg2=135
+12-31 15:59:03.864 I/WifiP2pService(23525): P2pEnabledState when=3118597236 what=139285 arg1=0 arg2=135
+12-31 15:59:03.864 I/WifiP2pService(23525): DefaultStatewhen=3118597236 what=139285 arg1=0 arg2=135
+12-31 15:59:05.865 I/WifiP2pService(23525): GroupCreatedStatewhen=3118599237 what=139285 arg1=0 arg2=136
+12-31 15:59:05.865 I/WifiP2pService(23525): P2pEnabledState when=3118599237 what=139285 arg1=0 arg2=136
+12-31 15:59:05.865 I/WifiP2pService(23525): DefaultStatewhen=3118599237 what=139285 arg1=0 arg2=136
+12-31 15:59:07.868 I/WifiP2pService(23525): GroupCreatedStatewhen=3118601240 what=139285 arg1=0 arg2=137
+12-31 15:59:07.868 I/WifiP2pService(23525): P2pEnabledState when=3118601240 what=139285 arg1=0 arg2=137
+12-31 15:59:07.868 I/WifiP2pService(23525): DefaultStatewhen=3118601240 what=139285 arg1=0 arg2=137
+12-31 15:59:09.869 I/WifiP2pService(23525): GroupCreatedStatewhen=3118603242 what=139285 arg1=0 arg2=138
+12-31 15:59:09.870 I/WifiP2pService(23525): P2pEnabledState when=3118603242 what=139285 arg1=0 arg2=138
+12-31 15:59:09.870 I/WifiP2pService(23525): DefaultStatewhen=3118603242 what=139285 arg1=0 arg2=138
+12-31 15:59:11.870 I/WifiP2pService(23525): GroupCreatedStatewhen=3118605242 what=139285 arg1=0 arg2=139
+12-31 15:59:11.870 I/WifiP2pService(23525): P2pEnabledState when=3118605242 what=139285 arg1=0 arg2=139
+12-31 15:59:11.871 I/WifiP2pService(23525): DefaultStatewhen=3118605242 what=139285 arg1=0 arg2=139
+12-31 15:59:13.873 I/WifiP2pService(23525): GroupCreatedStatewhen=3118607245 what=139285 arg1=0 arg2=140
+12-31 15:59:13.873 I/WifiP2pService(23525): P2pEnabledState when=3118607245 what=139285 arg1=0 arg2=140
+12-31 15:59:13.873 I/WifiP2pService(23525): DefaultStatewhen=3118607245 what=139285 arg1=0 arg2=140
+12-31 15:59:15.873 I/WifiP2pService(23525): GroupCreatedStatewhen=3118609245 what=139285 arg1=0 arg2=141
+12-31 15:59:15.873 I/WifiP2pService(23525): P2pEnabledState when=3118609245 what=139285 arg1=0 arg2=141
+12-31 15:59:15.874 I/WifiP2pService(23525): DefaultStatewhen=3118609245 what=139285 arg1=0 arg2=141
+12-31 15:59:17.875 I/WifiP2pService(23525): GroupCreatedStatewhen=3118611247 what=139285 arg1=0 arg2=142
+12-31 15:59:17.875 I/WifiP2pService(23525): P2pEnabledState when=3118611247 what=139285 arg1=0 arg2=142
+12-31 15:59:17.875 I/WifiP2pService(23525): DefaultStatewhen=3118611247 what=139285 arg1=0 arg2=142
+12-31 15:59:19.878 I/WifiP2pService(23525): GroupCreatedStatewhen=3118613250 what=139285 arg1=0 arg2=143
+12-31 15:59:19.878 I/WifiP2pService(23525): P2pEnabledState when=3118613250 what=139285 arg1=0 arg2=143
+12-31 15:59:19.879 I/WifiP2pService(23525): DefaultStatewhen=3118613250 what=139285 arg1=0 arg2=143
+12-31 15:59:21.879 I/WifiP2pService(23525): GroupCreatedStatewhen=3118615251 what=139285 arg1=0 arg2=144
+12-31 15:59:21.879 I/WifiP2pService(23525): P2pEnabledState when=3118615251 what=139285 arg1=0 arg2=144
+12-31 15:59:21.880 I/WifiP2pService(23525): DefaultStatewhen=3118615251 what=139285 arg1=0 arg2=144
+12-31 15:59:23.881 I/WifiP2pService(23525): GroupCreatedStatewhen=3118617254 what=139285 arg1=0 arg2=145
+12-31 15:59:23.881 I/WifiP2pService(23525): P2pEnabledState when=3118617254 what=139285 arg1=0 arg2=145
+12-31 15:59:23.881 I/WifiP2pService(23525): DefaultStatewhen=3118617254 what=139285 arg1=0 arg2=145
+12-31 15:59:25.883 I/WifiP2pService(23525): GroupCreatedStatewhen=3118619256 what=139285 arg1=0 arg2=146
+12-31 15:59:25.884 I/WifiP2pService(23525): P2pEnabledState when=3118619256 what=139285 arg1=0 arg2=146
+12-31 15:59:25.884 I/WifiP2pService(23525): DefaultStatewhen=3118619256 what=139285 arg1=0 arg2=146
+12-31 15:59:27.885 I/WifiP2pService(23525): GroupCreatedStatewhen=3118621257 what=139285 arg1=0 arg2=147
+12-31 15:59:27.885 I/WifiP2pService(23525): P2pEnabledState when=3118621257 what=139285 arg1=0 arg2=147
+12-31 15:59:27.885 I/WifiP2pService(23525): DefaultStatewhen=3118621257 what=139285 arg1=0 arg2=147
+12-31 15:59:29.885 I/WifiP2pService(23525): GroupCreatedStatewhen=3118623258 what=139285 arg1=0 arg2=148
+12-31 15:59:29.885 I/WifiP2pService(23525): P2pEnabledState when=3118623258 what=139285 arg1=0 arg2=148
+12-31 15:59:29.885 I/WifiP2pService(23525): DefaultStatewhen=3118623258 what=139285 arg1=0 arg2=148
+12-31 15:59:31.885 I/WifiP2pService(23525): GroupCreatedStatewhen=3118625258 what=139285 arg1=0 arg2=149
+12-31 15:59:31.886 I/WifiP2pService(23525): P2pEnabledState when=3118625258 what=139285 arg1=0 arg2=149
+12-31 15:59:31.886 I/WifiP2pService(23525): DefaultStatewhen=3118625258 what=139285 arg1=0 arg2=149
+12-31 15:59:33.888 I/WifiP2pService(23525): GroupCreatedStatewhen=3118627260 what=139285 arg1=0 arg2=150
+12-31 15:59:33.888 I/WifiP2pService(23525): P2pEnabledState when=3118627260 what=139285 arg1=0 arg2=150
+12-31 15:59:33.888 I/WifiP2pService(23525): DefaultStatewhen=3118627260 what=139285 arg1=0 arg2=150
+12-31 15:59:35.888 I/WifiP2pService(23525): GroupCreatedStatewhen=3118629260 what=139285 arg1=0 arg2=151
+12-31 15:59:35.888 I/WifiP2pService(23525): P2pEnabledState when=3118629260 what=139285 arg1=0 arg2=151
+12-31 15:59:35.888 I/WifiP2pService(23525): DefaultStatewhen=3118629260 what=139285 arg1=0 arg2=151
+12-31 15:59:37.890 I/WifiP2pService(23525): GroupCreatedStatewhen=3118631263 what=139285 arg1=0 arg2=152
+12-31 15:59:37.890 I/WifiP2pService(23525): P2pEnabledState when=3118631263 what=139285 arg1=0 arg2=152
+12-31 15:59:37.890 I/WifiP2pService(23525): DefaultStatewhen=3118631263 what=139285 arg1=0 arg2=152
+12-31 15:59:39.892 I/WifiP2pService(23525): GroupCreatedStatewhen=3118633265 what=139285 arg1=0 arg2=153
+12-31 15:59:39.892 I/WifiP2pService(23525): P2pEnabledState when=3118633265 what=139285 arg1=0 arg2=153
+12-31 15:59:39.892 I/WifiP2pService(23525): DefaultStatewhen=3118633265 what=139285 arg1=0 arg2=153
+12-31 15:59:41.894 I/WifiP2pService(23525): GroupCreatedStatewhen=3118635266 what=139285 arg1=0 arg2=154
+12-31 15:59:41.894 I/WifiP2pService(23525): P2pEnabledState when=3118635266 what=139285 arg1=0 arg2=154
+12-31 15:59:41.895 I/WifiP2pService(23525): DefaultStatewhen=3118635266 what=139285 arg1=0 arg2=154
+12-31 15:59:43.894 I/WifiP2pService(23525): GroupCreatedStatewhen=3118637266 what=139285 arg1=0 arg2=155
+12-31 15:59:43.894 I/WifiP2pService(23525): P2pEnabledState when=3118637266 what=139285 arg1=0 arg2=155
+12-31 15:59:43.894 I/WifiP2pService(23525): DefaultStatewhen=3118637266 what=139285 arg1=0 arg2=155
+12-31 15:59:45.895 I/WifiP2pService(23525): GroupCreatedStatewhen=3118639267 what=139285 arg1=0 arg2=156
+12-31 15:59:45.895 I/WifiP2pService(23525): P2pEnabledState when=3118639267 what=139285 arg1=0 arg2=156
+12-31 15:59:45.895 I/WifiP2pService(23525): DefaultStatewhen=3118639267 what=139285 arg1=0 arg2=156
+12-31 15:59:47.897 I/WifiP2pService(23525): GroupCreatedStatewhen=3118641269 what=139285 arg1=0 arg2=157
+12-31 15:59:47.897 I/WifiP2pService(23525): P2pEnabledState when=3118641269 what=139285 arg1=0 arg2=157
+12-31 15:59:47.898 I/WifiP2pService(23525): DefaultStatewhen=3118641269 what=139285 arg1=0 arg2=157
+12-31 15:59:49.898 I/WifiP2pService(23525): GroupCreatedStatewhen=3118643270 what=139285 arg1=0 arg2=158
+12-31 15:59:49.898 I/WifiP2pService(23525): P2pEnabledState when=3118643270 what=139285 arg1=0 arg2=158
+12-31 15:59:49.898 I/WifiP2pService(23525): DefaultStatewhen=3118643270 what=139285 arg1=0 arg2=158
+12-31 15:59:51.898 I/WifiP2pService(23525): GroupCreatedStatewhen=3118645271 what=139285 arg1=0 arg2=159
+12-31 15:59:51.899 I/WifiP2pService(23525): P2pEnabledState when=3118645271 what=139285 arg1=0 arg2=159
+12-31 15:59:51.899 I/WifiP2pService(23525): DefaultStatewhen=3118645271 what=139285 arg1=0 arg2=159
+12-31 15:59:53.900 I/WifiP2pService(23525): GroupCreatedStatewhen=3118647273 what=139285 arg1=0 arg2=160
+12-31 15:59:53.901 I/WifiP2pService(23525): P2pEnabledState when=3118647273 what=139285 arg1=0 arg2=160
+12-31 15:59:53.901 I/WifiP2pService(23525): DefaultStatewhen=3118647273 what=139285 arg1=0 arg2=160
+12-31 15:59:55.902 I/WifiP2pService(23525): GroupCreatedStatewhen=3118649274 what=139285 arg1=0 arg2=161
+12-31 15:59:55.902 I/WifiP2pService(23525): P2pEnabledState when=3118649274 what=139285 arg1=0 arg2=161
+12-31 15:59:55.903 I/WifiP2pService(23525): DefaultStatewhen=3118649274 what=139285 arg1=0 arg2=161
+12-31 15:59:57.904 I/WifiP2pService(23525): GroupCreatedStatewhen=3118651276 what=139285 arg1=0 arg2=162
+12-31 15:59:57.904 I/WifiP2pService(23525): P2pEnabledState when=3118651276 what=139285 arg1=0 arg2=162
+12-31 15:59:57.904 I/WifiP2pService(23525): DefaultStatewhen=3118651276 what=139285 arg1=0 arg2=162
+12-31 15:59:59.904 I/WifiP2pService(23525): GroupCreatedStatewhen=3118653277 what=139285 arg1=0 arg2=163
+12-31 15:59:59.905 I/WifiP2pService(23525): P2pEnabledState when=3118653277 what=139285 arg1=0 arg2=163
+12-31 15:59:59.905 I/WifiP2pService(23525): DefaultStatewhen=3118653277 what=139285 arg1=0 arg2=163
+12-31 16:00:01.905 I/WifiP2pService(23525): GroupCreatedStatewhen=3118655278 what=139285 arg1=0 arg2=164
+12-31 16:00:01.906 I/WifiP2pService(23525): P2pEnabledState when=3118655278 what=139285 arg1=0 arg2=164
+12-31 16:00:01.906 I/WifiP2pService(23525): DefaultStatewhen=3118655278 what=139285 arg1=0 arg2=164
+12-31 16:00:03.905 I/WifiP2pService(23525): GroupCreatedStatewhen=3118657278 what=139285 arg1=0 arg2=165
+12-31 16:00:03.906 I/WifiP2pService(23525): P2pEnabledState when=3118657278 what=139285 arg1=0 arg2=165
+12-31 16:00:03.906 I/WifiP2pService(23525): DefaultStatewhen=3118657278 what=139285 arg1=0 arg2=165
+12-31 16:00:05.908 I/WifiP2pService(23525): GroupCreatedStatewhen=3118659280 what=139285 arg1=0 arg2=166
+12-31 16:00:05.908 I/WifiP2pService(23525): P2pEnabledState when=3118659280 what=139285 arg1=0 arg2=166
+12-31 16:00:05.909 I/WifiP2pService(23525): DefaultStatewhen=3118659280 what=139285 arg1=0 arg2=166
+12-31 16:00:07.909 I/WifiP2pService(23525): GroupCreatedStatewhen=3118661282 what=139285 arg1=0 arg2=167
+12-31 16:00:07.910 I/WifiP2pService(23525): P2pEnabledState when=3118661282 what=139285 arg1=0 arg2=167
+12-31 16:00:07.910 I/WifiP2pService(23525): DefaultStatewhen=3118661282 what=139285 arg1=0 arg2=167
+12-31 16:00:09.912 I/WifiP2pService(23525): GroupCreatedStatewhen=3118663284 what=139285 arg1=0 arg2=168
+12-31 16:00:09.912 I/WifiP2pService(23525): P2pEnabledState when=3118663284 what=139285 arg1=0 arg2=168
+12-31 16:00:09.912 I/WifiP2pService(23525): DefaultStatewhen=3118663284 what=139285 arg1=0 arg2=168
+12-31 16:00:11.912 I/WifiP2pService(23525): GroupCreatedStatewhen=3118665285 what=139285 arg1=0 arg2=169
+12-31 16:00:11.913 I/WifiP2pService(23525): P2pEnabledState when=3118665285 what=139285 arg1=0 arg2=169
+12-31 16:00:11.913 I/WifiP2pService(23525): DefaultStatewhen=3118665285 what=139285 arg1=0 arg2=169
+12-31 16:00:13.914 I/WifiP2pService(23525): GroupCreatedStatewhen=3118667286 what=139285 arg1=0 arg2=170
+12-31 16:00:13.915 I/WifiP2pService(23525): P2pEnabledState when=3118667286 what=139285 arg1=0 arg2=170
+12-31 16:00:13.915 I/WifiP2pService(23525): DefaultStatewhen=3118667286 what=139285 arg1=0 arg2=170
+12-31 16:00:14.980 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:00:15.081 I/flutter ( 8879): NearbyTrace done trace=89a61afb path=direct role=1 reason=sessionCompleted handoff=0
+12-31 16:00:15.098 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:00:15.115 I/WifiP2pService(23525): GroupCreatedStatewhen=3118668487 what=139280 arg1=0 arg2=172
+12-31 16:00:15.115 I/WifiP2pService(23525): GroupCreatedState remove group
+12-31 16:00:15.147 I/wpa_supplicant(29946): P2P-GROUP-REMOVED p2p0 client reason=REQUESTED
+12-31 16:00:15.209 I/flutter ( 8879): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:00:15.216 I/flutter ( 8879): NearbyTrace err code=entranceEndRejected
+12-31 16:00:15.271 I/WifiP2pService(23525): OngoingGroupRemovalState
+12-31 16:00:15.271 I/WifiP2pService(23525): OngoingGroupRemovalState{ when=-151ms realwhen=3118668492 isVsync=false isAsynchronous=false what=147486 obj=network: null
+12-31 16:00:15.271 I/WifiP2pService(23525):  isGO: false
+12-31 16:00:15.271 I/WifiP2pService(23525):  GO: null
+12-31 16:00:15.271 I/WifiP2pService(23525):  interface: p2p0
+12-31 16:00:15.271 I/WifiP2pService(23525):  networkId: 0
+12-31 16:00:15.271 I/WifiP2pService(23525):  frequency: 0 target=com.android.wifi.x.com.android.internal.util.StateMachine$SmHandler }
+12-31 16:00:15.271 I/WifiP2pService(23525): GroupCreatedStatewhen=3118668492 what=147486 arg1=0 arg2=0
+12-31 16:00:15.271 I/WifiP2pService(23525): GroupCreatedState group removed
+12-31 16:00:15.271 I/WifiP2pService(23525): stop IpClient
+12-31 16:00:15.278 D/DhcpClient(23525): DHCP Packet Handler stopped
+12-31 16:00:15.296 I/WifiP2pService(23525): sending p2pPeers change broadcast
+12-31 16:00:15.297 I/WifiP2pService(23525): sending this device change broadcast, callerPid:8879
+12-31 16:00:15.298 I/WifiP2pService(23525): sending p2p connection changed broadcast, callerPid:8879
+12-31 16:00:15.302 I/WifiP2pService(23525): InactiveState
+12-31 16:00:15.303 I/WifiP2pService(23525): InactiveState139283
+12-31 16:00:15.303 I/WifiP2pService(23525): P2pEnabledState when=3118668675 what=139283 arg1=0 arg2=64
+12-31 16:00:15.303 I/WifiP2pService(23525): DefaultStatewhen=3118668675 what=139283 arg1=0 arg2=64
+12-31 16:01:41.117 D/DhcpClient(23525): Received packet: f2:xx:82:xx:ad:xx NAK, reason (none)
+12-31 16:01:41.118 I/DhcpClient(23525): DhcpBoundState -1CMD_RECEIVED_PACKET 0 0 f2:xx:82:xx:ad:xx NAK, reason (none)
+12-31 16:02:14.524 D/DhcpClient(23525): Received packet: 2e:xx:94:xx:6f:xx NAK, reason (none)
+12-31 16:02:14.525 I/DhcpClient(23525): DhcpBoundState -1CMD_RECEIVED_PACKET 0 0 2e:xx:94:xx:6f:xx NAK, reason (none)
+12-31 16:02:14.920 W/localsend_rust( 8879): localsend::http::server: TLS handshake error: tls handshake eof
+12-31 16:02:15.115 D/DhcpClient(23525): Received packet: 2e:xx:94:xx:6f:xx NAK, reason (none)
+12-31 16:02:15.119 I/DhcpClient(23525): DhcpBoundState -1CMD_RECEIVED_PACKET 0 0 2e:xx:94:xx:6f:xx NAK, reason (none)

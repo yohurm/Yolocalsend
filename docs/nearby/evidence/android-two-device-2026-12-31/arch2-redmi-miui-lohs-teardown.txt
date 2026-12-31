@@ -1,0 +1,9 @@
+﻿12-31 08:48:42.041 I/WifiService( 1505): start lohs uid=10593 pid=19469
+12-31 08:48:42.446 D/SlaveWifiService( 1505): enable slave wifi from 1000
+12-31 08:48:42.530 D/SoftApManager[ap0]( 1505): SoftAp is ready for use
+12-31 08:48:42.579 D/WifiActiveModeWarden( 1505): Starting additional ClientModeManager in role: ROLE_CLIENT_SECONDARY_LONG_LIVED
+12-31 08:48:42.606 I/wificond( 1209): tearDownApInterface: erasing wiphy_index for iface_name ap0
+12-31 08:48:42.636 W/WifiManager(19469): LocalOnlyHotspotCallbackProxy: hotspot stopped
+12-31 08:48:42.654 I/WifiService( 1505): stopLocalOnlyHotspot uid=10593 pid=19469
+12-31 08:48:42.689 V/WifiClientModeManager[wlan1]( 1505): ClientModeManager started in role: Role: ROLE_CLIENT_SECONDARY_LONG_LIVED, RequestorWs: WorkSource{1000}, ModeListener: com.android.server.wifi.ActiveModeWarden$ClientListener@467f24d
+12-31 08:48:42.694 D/WifiCountryCode( 1505): evaluateAllCmmStateAndApplyIfAllReady: {ConcreteClientModeManager{id=1859639230 iface=wlan1 role=ROLE_CLIENT_SECONDARY_LONG_LIVED}=true, ConcreteClientModeManager{id=16157 iface=wlan0 role=ROLE_CLIENT_PRIMARY}=false}

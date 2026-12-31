@@ -1,0 +1,50 @@
+﻿12-31 09:09:54.061 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:54.069 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:54.813 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:55.039 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:55.087 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:55.105 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:58.708 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:58.757 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:09:58.815 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:10:01.064 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:07.848 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:09.104 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:10.996 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:12.105 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:13.663 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:13.747 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:13.810 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:10:16.203 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:10:16.209 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:10:16.258 I/flutter ( 6927): NearbyTrace snap none candidates=0
+12-31 09:10:18.372 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:19.838 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:20.919 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:22.380 I/flutter ( 6927): NearbyTrace snap none candidates=1
+12-31 09:10:23.466 I/flutter ( 6927): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:23.934 I/flutter ( 6927): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:25.024 I/flutter ( 6927): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:25.294 I/flutter ( 6927): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:25.334 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:25.745 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:26.370 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:27.786 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:29.226 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:30.375 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:30.461 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:31.224 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:31.328 I/flutter ( 6927): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=1 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:31.426 I/flutter ( 6927): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:31.663 I/flutter ( 6927): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:31.727 I/flutter ( 6927): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[direct:linkFailed] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:31.796 I/flutter ( 6927): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=1 tried=direct fails=[direct:linkFailed] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.064 I/flutter ( 6927): NearbyTrace txPropose hostRole=2 effectHost=2 attemptHost=2 epoch=1
+12-31 09:10:32.065 I/flutter ( 6927): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=1 tried=direct+hotspot fails=[direct:linkFailed] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.243 I/flutter ( 6927): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=1 tried=direct+hotspot fails=[direct:linkFailed] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.552 I/flutter ( 6927): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=1 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.599 I/flutter ( 6927): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=1 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.644 I/flutter ( 6927): NearbyTrace txPropose hostRole=1 effectHost=1 attemptHost=1 epoch=2
+12-31 09:10:32.645 I/flutter ( 6927): NearbyTrace snap phase=linking path=hotspot epoch=2 host=1 local=1 tried=direct+hotspot fails=[direct:linkFailed,hotspot:networkUnavailable] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.825 I/flutter ( 6927): NearbyTrace snap phase=failed path=hotspot epoch=2 host=1 local=1 tried=direct+hotspot fails=[direct:linkFailed,hotspot:unsupported] waiting=false committed=false fail=unsupported order=direct+hotspot lc=69 rc=69
+12-31 09:10:32.827 I/flutter ( 6927): NearbyTrace err code=controlUnavailable

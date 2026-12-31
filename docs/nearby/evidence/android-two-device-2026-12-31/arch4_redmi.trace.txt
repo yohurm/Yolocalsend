@@ -1,0 +1,25 @@
+﻿12-31 09:06:43.813 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:06:43.826 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:06:44.731 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:06:44.934 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:06:44.963 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:06:51.308 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:06:51.403 I/flutter (21338): NearbyTrace snap none candidates=0
+12-31 09:07:23.983 I/flutter (21338): NearbyTrace snap phase=controlConnecting path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:24.070 I/flutter (21338): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:24.633 I/flutter (21338): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:25.227 I/flutter (21338): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:25.358 I/flutter (21338): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:29.511 I/flutter (21338): NearbyTrace snap phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:29.993 I/flutter (21338): NearbyTrace snap phase=linking path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:30.501 I/flutter (21338): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:30.779 I/flutter (21338): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[direct:linkFailed] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:30.869 I/flutter (21338): NearbyTrace snap phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[direct:linkFailed] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:30.890 I/flutter (21338): NearbyTrace snap phase=linking path=null epoch=0 host=0 local=2 tried=direct fails=[direct:linkFailed] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:31.004 I/flutter (21338): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:31.289 I/flutter (21338): NearbyTrace err code=native:busy
+12-31 09:07:31.291 I/flutter (21338): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:busy] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:31.317 I/flutter (21338): NearbyTrace snap phase=linking path=hotspot epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:busy] waiting=true committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:31.411 I/flutter (21338): NearbyTrace snap phase=linking path=null epoch=1 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:busy] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:31.474 I/flutter (21338): NearbyTrace snap phase=linking path=null epoch=2 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:busy] waiting=false committed=false fail=null order=direct+hotspot lc=69 rc=69
+12-31 09:07:31.921 I/flutter (21338): NearbyTrace snap phase=failed path=null epoch=2 host=2 local=2 tried=direct+hotspot fails=[direct:linkFailed,hotspot:busy] waiting=false committed=false fail=networkUnavailable order=direct+hotspot lc=69 rc=69

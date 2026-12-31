@@ -1,0 +1,57 @@
+12-31 15:56:07.732 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=controlConnecting path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=-/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.777 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=90000/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.787 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=89988/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.961 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=89979/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.967 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=89800/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:07.973 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/0/0 budget=89794/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:27.812 D/DhcpClient( 1505): Received packet: ac:19:8e:24:db:a5 ACK: your new IP /10.1.8.96, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.5 /114.114.114.114 , lease time 3600
+12-31 15:56:29.859 D/DhcpClient( 1505): Received packet: ac:19:8e:24:db:a5 ACK: your new IP /10.1.8.96, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.5 /114.114.114.114 , lease time 3600
+12-31 15:56:37.950 D/DhcpClient( 1505): Received packet: ac:19:8e:24:db:a5 ACK: your new IP /10.1.8.96, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.5 /114.114.114.114 , lease time 3600
+12-31 15:56:40.967 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/1/0 budget=56805/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:40.971 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/1/0 budget=56798/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:43.770 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=verifying path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=0 confirm=0/1/0 budget=54003/-/-/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.056 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=linking path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/150000/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.061 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=linking path=null epoch=0 host=0 local=2 tried= fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/149924/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.266 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/20000/149720/- lan=0:- handoff=0 terminal=0
+12-31 15:56:44.313 D/WifiP2pServiceImplInj( 1505): P2P optimization is not necessary
+12-31 15:56:44.311 W/WifiP2pService( 1505): type=1400 audit(0.0:894494): avc: denied { read } for name="u:object_r:vendor_default_prop:s0" dev="tmpfs" ino=1522 scontext=u:r:system_server:s0 tcontext=u:object_r:vendor_default_prop:s0 tclass=file permissive=0
+12-31 15:56:44.354 I/wpa_supplicant( 5270): P2P-GROUP-STARTED p2p0 GO ssid="DIRECT-YL-6vwCe3I0xKIB" freq=2462 go_dev_addr=ba:df:ee:82:b6:89
+12-31 15:56:44.359 D/WifiP2pServiceImplInj( 1505): P2P optimization is not necessary
+12-31 15:56:44.360 D/WifiP2pService( 1505): Tethering service package: com.android.networkstack.tethering.inprocess
+12-31 15:56:44.360 I/WifiP2pService( 1505): sending p2p tether request broadcast to com.android.networkstack.tethering.inprocess
+12-31 15:56:44.409 D/WifiP2pService( 1505): tether p2p0 ready
+12-31 15:56:44.424 D/WifiP2pService( 1505): Group owner address: 192.168.49.1 at p2p0
+12-31 15:56:44.698 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=linking path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/19575/149295/- lan=0:- handoff=0 terminal=0
+12-31 15:56:47.022 I/wpa_supplicant( 5270): p2p0: AP-STA-CONNECTED 32:d7:5c:ca:f9:f6 p2p_dev_addr=32:d7:5c:ca:f9:f6
+12-31 15:56:47.721 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=binding path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/146268/- lan=0:- handoff=0 terminal=0
+12-31 15:56:48.151 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=binding path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/145837/- lan=0:- handoff=0 terminal=0
+12-31 15:56:48.170 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=true fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/145821/- lan=0:- handoff=0 terminal=0
+12-31 15:56:48.176 I/flutter ( 9070): NearbyTrace target trace=89a61afb path=direct epoch=0 role=2 host=set port=53317 lease=set
+12-31 15:56:48.176 I/flutter ( 9070): NearbyTrace prepareWait trace=89a61afb ms=30000 path=direct
+12-31 15:56:48.659 I/flutter ( 9070): 2026-12-31 15:56:48.659226    [INFO] [ReceiveController] Session Id: 6d8d7150-22de-416c-afdd-9a2123d1baa9
+12-31 15:56:48.659 I/flutter ( 9070): 2026-12-31 15:56:48.659603    [INFO] [ReceiveController] Destination Directory: /storage/emulated/0/Download
+12-31 15:57:33.031 D/DhcpClient( 1505): Received packet: ac:19:8e:24:db:a5 ACK: your new IP /10.1.8.96, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.5 /114.114.114.114 , lease time 3600
+12-31 15:57:34.874 D/DhcpClient( 1505): Received packet: ac:19:8e:24:db:a5 ACK: your new IP /10.1.8.96, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.5 /114.114.114.114 , lease time 3600
+12-31 15:57:55.355 D/DhcpClient( 1505): Received packet: a0:d3:65:a5:eb:cd ACK: your new IP /10.1.8.18, netmask /255.255.255.0, gateways [/10.1.8.1] DNS servers: /223.5.5.5 /114.114.114.114 , lease time 3600
+12-31 16:00:13.970 I/localsend_rust( 9070): localsend::http::server::v2: Upload session created: 6d8d7150-22de-416c-afdd-9a2123d1baa9
+12-31 16:00:14.689 I/flutter ( 9070): 2026-12-31 16:00:14.689678    [INFO] [HttpServerIsolate] Saving message.txt
+12-31 16:00:14.757 I/localsend_rust( 9070): localsend::http::server::v2: Upload session finished: 6d8d7150-22de-416c-afdd-9a2123d1baa9
+12-31 16:00:14.802 I/flutter ( 9070): 2026-12-31 16:00:14.801977    [INFO] [HttpServerIsolate] Saved message.txt.
+12-31 16:00:14.876 I/flutter ( 9070): 2026-12-31 16:00:14.876469    [INFO] [ReceiveController] Received all files.
+12-31 16:00:14.961 I/wpa_supplicant( 5270): p2p0: AP-STA-DISCONNECTED 32:d7:5c:ca:f9:f6 p2p_dev_addr=32:d7:5c:ca:f9:f6
+12-31 16:00:15.200 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=true fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-61210/- lan=0:- handoff=0 terminal=0
+12-31 16:00:16.033 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:00:16.039 I/flutter ( 9070): NearbyTrace done trace=89a61afb path=direct role=2 reason=sessionCompleted handoff=0
+12-31 16:00:16.058 I/wpa_supplicant( 5270): P2P-GROUP-REMOVED p2p0 GO reason=REQUESTED
+12-31 16:00:16.097 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:00:16.109 I/flutter ( 9070): NearbyTrace err code=entranceEndRejected
+12-31 16:01:40.955 D/DhcpClient( 1505): Received packet: f2:fe:82:04:ad:dd NAK, reason (none)
+12-31 16:02:11.036 W/localsend_rust( 9070): localsend::http::server: TLS handshake error: tls handshake eof
+12-31 16:02:11.036 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:02:11.048 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:02:11.105 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:02:11.127 D/WifiP2pManager(17843): Ignored { when=0 what=139313 target=android.net.wifi.p2p.WifiP2pManager$Channel$P2pHandler }
+12-31 16:02:11.166 E/WifiP2pService( 1505): -------discover_peers before p2pFind
+12-31 16:02:14.941 D/DhcpClient( 1505): Received packet: 2e:ba:94:1f:6f:09 NAK, reason (none)
+12-31 16:02:26.049 I/flutter ( 9070): NearbyTrace snap trace=89a61afb phase=ready path=direct epoch=0 host=0 local=2 tried=direct fails=[] waiting=false committed=false fail=null order=direct+hotspot lc=169 rc=169 hs=1 confirm=1/1/1 budget=-/-/-/- lan=0:- handoff=0 terminal=1
+12-31 16:02:26.090 D/WifiP2pServiceImplInj( 1505): P2P optimization is not necessary
