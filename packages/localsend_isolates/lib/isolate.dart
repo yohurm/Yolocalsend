@@ -1,3 +1,6 @@
+export 'package:localsend_isolates/model/nearby/nearby_transfer.dart';
+export 'package:localsend_isolates/model/nearby/nearby_types.dart';
+export 'package:localsend_isolates/rust/api/server.dart' show RsServerIngress, RsServerIngress_Lan, RsServerIngress_Nearby;
 export 'package:localsend_isolates/src/isolate/child/server_isolate.dart'
     show
         HttpServerCancelReceivedEvent,
@@ -24,6 +27,16 @@ export 'package:localsend_isolates/src/isolate/child/upload_isolate.dart'
         HttpUploadFileFinishedEvent,
         HttpUploadFileProgressEvent,
         HttpUploadFileStartedEvent;
+export 'package:localsend_isolates/src/isolate/nearby_runtime.dart'
+    show
+        NearbyRuntimeHooks,
+        NearbyLanEndpointResolver,
+        NearbyLanProbe,
+        NearbyLanEndpointSnapshotResolver,
+        NearbyDetailedLanProbe,
+        NearbyDirectServiceRefresher,
+        NearbyControlWriteReceiptSource;
 export 'package:localsend_isolates/src/isolate/parent/actions.dart';
 export 'package:localsend_isolates/src/isolate/parent/actions_sync.dart';
 export 'package:localsend_isolates/src/isolate/parent/parent_isolate_provider.dart';
+export 'package:localsend_isolates/src/nearby/nearby_native_adapter.dart';

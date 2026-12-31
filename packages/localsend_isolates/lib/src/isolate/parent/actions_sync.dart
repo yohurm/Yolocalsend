@@ -16,6 +16,7 @@ class IsolateSyncSecurityContextAction extends ReduxAction<IsolateController, Pa
 
   @override
   ParentIsolateState reduce() {
+    notifier.onNearbySecurityContextChanged(securityContext);
     dispatch(
       _PublishSyncStateAction(
         syncState: state.syncState.copyWith(
@@ -94,6 +95,8 @@ class IsolateSyncServerStateAction extends ReduxAction<IsolateController, Parent
 
   @override
   ParentIsolateState reduce() {
+    final previous = state.syncState;
+    final configurationChanged = previous.port != port || previous.protocol != protocol || (previous.serverRunning && !serverRunning);
     dispatch(
       _PublishSyncStateAction(
         syncState: state.syncState.copyWith(
@@ -105,6 +108,9 @@ class IsolateSyncServerStateAction extends ReduxAction<IsolateController, Parent
         ),
       ),
     );
+    if (configurationChanged) {
+      notifier.onNearbyServerConfigurationChanged();
+    }
     return state;
   }
 }

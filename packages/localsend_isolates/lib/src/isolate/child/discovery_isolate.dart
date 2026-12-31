@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/discovery_event.dart';
 import 'package:localsend_isolates/src/isolate/child/main.dart';
 import 'package:localsend_isolates/src/isolate/dto/send_to_isolate_data.dart';
+import 'package:localsend_isolates/src/nearby/nearby_coordinator_host.dart';
+import 'package:localsend_isolates/src/nearby/nearby_host_messages.dart';
+import 'package:localsend_isolates/src/nearby/nearby_runtime_events.dart';
 import 'package:localsend_isolates/src/task/discovery/discovery.dart';
 import 'package:typed_isolates/typed_isolates.dart';
 
@@ -29,6 +34,15 @@ class DiscoveryDeviceLogsResult implements DiscoveryResult {
   DiscoveryDeviceLogsResult({
     required this.logs,
   });
+}
+
+/// One ordered coordinator update, emitted on the [NearbyListenTask] stream.
+///
+/// The parent runtime consumes the effects; the app consumes the snapshot.
+class NearbyDiscoveryUpdateResult implements DiscoveryResult {
+  final NearbyHostUpdate update;
+
+  NearbyDiscoveryUpdateResult({required this.update});
 }
 
 /// Starts the discovery and streams its events: every confirmed device whose
@@ -117,11 +131,54 @@ class DiscoveryDeviceLogsTask implements DiscoveryTask {
   });
 }
 
+/// Starts the nearby coordinator host and streams every coordinator update
+/// (initial snapshot, applied events and timer ticks) until the isolate ends.
+///
+/// This stream is independent of [DiscoveryListenTask]: failures or
+/// cancellation of LAN discovery never terminate nearby updates and vice versa.
+class NearbyListenTask implements DiscoveryTask {}
+
+/// Applies one coordinator event. The resulting update is delivered over the
+/// [NearbyListenTask] stream before this task completes.
+class NearbyApplyEventTask implements DiscoveryTask {
+  final NearbyEvent event;
+
+  NearbyApplyEventTask({required this.event});
+}
+
+/// Updates local roles/capabilities/paths and/or the trust snapshot.
+class NearbyHostConfigureTask implements DiscoveryTask {
+  final NearbyHostConfig config;
+
+  NearbyHostConfigureTask({required this.config});
+}
+
+/// Replaces the remembered fingerprint set without changing the coordinator
+/// instance.
+class NearbyTrustUpdateTask implements DiscoveryTask {
+  final Set<String> rememberedFingerprints;
+  final Map<String, String> rememberedFingerprintByCandidate;
+
+  NearbyTrustUpdateTask({
+    required this.rememberedFingerprints,
+    this.rememberedFingerprintByCandidate = const <String, String>{},
+  });
+}
+
+/// Evaluates coordinator deadlines immediately. Normally the host timer does
+/// this itself; exposed for deterministic tests and lifecycle hooks.
+class NearbyTickTask implements DiscoveryTask {}
+
+/// Recreates the coordinator after an identity/server reset.
+class NearbyHostResetTask implements DiscoveryTask {}
+
 Future<void> setupDiscoveryIsolate(
   Stream<SendToIsolateData<IsolateTask<DiscoveryTask>>> receiveFromMain,
   void Function(IsolateTaskStreamResult<DiscoveryResult>) sendToMain,
   InitialData initialData,
 ) async {
+  final nearbyHost = NearbyCoordinatorHost();
+
   await setupChildIsolateHelper(
     debugLabel: 'DiscoveryIsolate',
     receiveFromMain: receiveFromMain,
@@ -179,6 +236,47 @@ Future<void> setupDiscoveryIsolate(
               data: DiscoveryDeviceLogsResult(logs: logs),
             ),
           );
+          break;
+        case NearbyListenTask():
+          sendToMain(
+            IsolateTaskStreamResult.event(
+              id: task.id,
+              data: NearbyDiscoveryUpdateResult(
+                update: NearbyHostUpdate(
+                  sequence: nearbyHost.sequence,
+                  snapshot: nearbyHost.snapshot,
+                  effects: const [],
+                ),
+              ),
+            ),
+          );
+          final subscription = nearbyHost.updates.listen((update) {
+            sendToMain(
+              IsolateTaskStreamResult.event(
+                id: task.id,
+                data: NearbyDiscoveryUpdateResult(update: update),
+              ),
+            );
+          });
+          await subscription.asFuture<void>();
+          return;
+        case NearbyApplyEventTask data:
+          nearbyHost.apply(data.event);
+          break;
+        case NearbyHostConfigureTask data:
+          nearbyHost.configure(data.config);
+          break;
+        case NearbyTrustUpdateTask data:
+          nearbyHost.updateTrust(
+            rememberedFingerprints: data.rememberedFingerprints,
+            rememberedFingerprintByCandidate: data.rememberedFingerprintByCandidate,
+          );
+          break;
+        case NearbyTickTask():
+          nearbyHost.tick();
+          break;
+        case NearbyHostResetTask():
+          nearbyHost.reset();
           break;
       }
       sendToMain(

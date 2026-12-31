@@ -143,15 +143,15 @@ return listenerFailed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String ip,  RegisterDtoV2 info)?  register,TResult Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? senderFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult Function( String sessionId)?  prepareUploadAborted,TResult Function( String ip,  String sessionId)?  cancelReceived,TResult Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult Function( List<String> args)?  show_,TResult Function( String error)?  listenerFailed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String ip,  RegisterDtoV2 info)?  register,TResult Function( String sessionId,  String ip,  RsServerIngress ingress,  RegisterDtoV2 info,  String? senderFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult Function( String sessionId)?  prepareUploadAborted,TResult Function( String ip,  RsServerIngress ingress,  String sessionId)?  cancelReceived,TResult Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult Function( List<String> args)?  show_,TResult Function( String error)?  listenerFailed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RsServerEvent_Register() when register != null:
 return register(_that.ip,_that.info);case RsServerEvent_PrepareUpload() when prepareUpload != null:
-return prepareUpload(_that.sessionId,_that.ip,_that.info,_that.senderFingerprint,_that.files);case RsServerEvent_FileUpload() when fileUpload != null:
+return prepareUpload(_that.sessionId,_that.ip,_that.ingress,_that.info,_that.senderFingerprint,_that.files);case RsServerEvent_FileUpload() when fileUpload != null:
 return fileUpload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_SessionEnd() when sessionEnd != null:
 return sessionEnd(_that.sessionId,_that.reason);case RsServerEvent_PrepareUploadAborted() when prepareUploadAborted != null:
 return prepareUploadAborted(_that.sessionId);case RsServerEvent_CancelReceived() when cancelReceived != null:
-return cancelReceived(_that.ip,_that.sessionId);case RsServerEvent_WebPrepareDownload() when webPrepareDownload != null:
+return cancelReceived(_that.ip,_that.ingress,_that.sessionId);case RsServerEvent_WebPrepareDownload() when webPrepareDownload != null:
 return webPrepareDownload(_that.ip,_that.sessionId,_that.userAgent);case RsServerEvent_WebFileDownload() when webFileDownload != null:
 return webFileDownload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_Show() when show_ != null:
 return show_(_that.args);case RsServerEvent_ListenerFailed() when listenerFailed != null:
@@ -173,15 +173,15 @@ return listenerFailed(_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String ip,  RegisterDtoV2 info)  register,required TResult Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? senderFingerprint,  Map<String, FileDto> files)  prepareUpload,required TResult Function( String sessionId,  String fileId,  FileDto file)  fileUpload,required TResult Function( String sessionId,  SessionEndReasonV2 reason)  sessionEnd,required TResult Function( String sessionId)  prepareUploadAborted,required TResult Function( String ip,  String sessionId)  cancelReceived,required TResult Function( String ip,  String sessionId,  String? userAgent)  webPrepareDownload,required TResult Function( String sessionId,  String fileId,  FileDto file)  webFileDownload,required TResult Function( List<String> args)  show_,required TResult Function( String error)  listenerFailed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String ip,  RegisterDtoV2 info)  register,required TResult Function( String sessionId,  String ip,  RsServerIngress ingress,  RegisterDtoV2 info,  String? senderFingerprint,  Map<String, FileDto> files)  prepareUpload,required TResult Function( String sessionId,  String fileId,  FileDto file)  fileUpload,required TResult Function( String sessionId,  SessionEndReasonV2 reason)  sessionEnd,required TResult Function( String sessionId)  prepareUploadAborted,required TResult Function( String ip,  RsServerIngress ingress,  String sessionId)  cancelReceived,required TResult Function( String ip,  String sessionId,  String? userAgent)  webPrepareDownload,required TResult Function( String sessionId,  String fileId,  FileDto file)  webFileDownload,required TResult Function( List<String> args)  show_,required TResult Function( String error)  listenerFailed,}) {final _that = this;
 switch (_that) {
 case RsServerEvent_Register():
 return register(_that.ip,_that.info);case RsServerEvent_PrepareUpload():
-return prepareUpload(_that.sessionId,_that.ip,_that.info,_that.senderFingerprint,_that.files);case RsServerEvent_FileUpload():
+return prepareUpload(_that.sessionId,_that.ip,_that.ingress,_that.info,_that.senderFingerprint,_that.files);case RsServerEvent_FileUpload():
 return fileUpload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_SessionEnd():
 return sessionEnd(_that.sessionId,_that.reason);case RsServerEvent_PrepareUploadAborted():
 return prepareUploadAborted(_that.sessionId);case RsServerEvent_CancelReceived():
-return cancelReceived(_that.ip,_that.sessionId);case RsServerEvent_WebPrepareDownload():
+return cancelReceived(_that.ip,_that.ingress,_that.sessionId);case RsServerEvent_WebPrepareDownload():
 return webPrepareDownload(_that.ip,_that.sessionId,_that.userAgent);case RsServerEvent_WebFileDownload():
 return webFileDownload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_Show():
 return show_(_that.args);case RsServerEvent_ListenerFailed():
@@ -199,15 +199,15 @@ return listenerFailed(_that.error);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String ip,  RegisterDtoV2 info)?  register,TResult? Function( String sessionId,  String ip,  RegisterDtoV2 info,  String? senderFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult? Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult? Function( String sessionId)?  prepareUploadAborted,TResult? Function( String ip,  String sessionId)?  cancelReceived,TResult? Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult? Function( List<String> args)?  show_,TResult? Function( String error)?  listenerFailed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String ip,  RegisterDtoV2 info)?  register,TResult? Function( String sessionId,  String ip,  RsServerIngress ingress,  RegisterDtoV2 info,  String? senderFingerprint,  Map<String, FileDto> files)?  prepareUpload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  fileUpload,TResult? Function( String sessionId,  SessionEndReasonV2 reason)?  sessionEnd,TResult? Function( String sessionId)?  prepareUploadAborted,TResult? Function( String ip,  RsServerIngress ingress,  String sessionId)?  cancelReceived,TResult? Function( String ip,  String sessionId,  String? userAgent)?  webPrepareDownload,TResult? Function( String sessionId,  String fileId,  FileDto file)?  webFileDownload,TResult? Function( List<String> args)?  show_,TResult? Function( String error)?  listenerFailed,}) {final _that = this;
 switch (_that) {
 case RsServerEvent_Register() when register != null:
 return register(_that.ip,_that.info);case RsServerEvent_PrepareUpload() when prepareUpload != null:
-return prepareUpload(_that.sessionId,_that.ip,_that.info,_that.senderFingerprint,_that.files);case RsServerEvent_FileUpload() when fileUpload != null:
+return prepareUpload(_that.sessionId,_that.ip,_that.ingress,_that.info,_that.senderFingerprint,_that.files);case RsServerEvent_FileUpload() when fileUpload != null:
 return fileUpload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_SessionEnd() when sessionEnd != null:
 return sessionEnd(_that.sessionId,_that.reason);case RsServerEvent_PrepareUploadAborted() when prepareUploadAborted != null:
 return prepareUploadAborted(_that.sessionId);case RsServerEvent_CancelReceived() when cancelReceived != null:
-return cancelReceived(_that.ip,_that.sessionId);case RsServerEvent_WebPrepareDownload() when webPrepareDownload != null:
+return cancelReceived(_that.ip,_that.ingress,_that.sessionId);case RsServerEvent_WebPrepareDownload() when webPrepareDownload != null:
 return webPrepareDownload(_that.ip,_that.sessionId,_that.userAgent);case RsServerEvent_WebFileDownload() when webFileDownload != null:
 return webFileDownload(_that.sessionId,_that.fileId,_that.file);case RsServerEvent_Show() when show_ != null:
 return show_(_that.args);case RsServerEvent_ListenerFailed() when listenerFailed != null:
@@ -291,12 +291,16 @@ as RegisterDtoV2,
 
 
 class RsServerEvent_PrepareUpload extends RsServerEvent {
-  const RsServerEvent_PrepareUpload({required this.sessionId, required this.ip, required this.info, this.senderFingerprint, required final  Map<String, FileDto> files}): _files = files,super._();
+  const RsServerEvent_PrepareUpload({required this.sessionId, required this.ip, required this.ingress, required this.info, this.senderFingerprint, required final  Map<String, FileDto> files}): _files = files,super._();
   
 
 /// The session ID the upload session will have when the request is accepted.
  final  String sessionId;
  final  String ip;
+/// Trusted ingress classification; nearby requests additionally carry
+/// the bound attempt, path epoch, verified peer fingerprint and local
+/// lease id.
+ final  RsServerIngress ingress;
  final  RegisterDtoV2 info;
 /// The fingerprint identifying the sender. Use this instead of
 /// `info.fingerprint`, which is self-reported.
@@ -323,16 +327,16 @@ $RsServerEvent_PrepareUploadCopyWith<RsServerEvent_PrepareUpload> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_PrepareUpload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.info, info) || other.info == info)&&(identical(other.senderFingerprint, senderFingerprint) || other.senderFingerprint == senderFingerprint)&&const DeepCollectionEquality().equals(other._files, _files));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_PrepareUpload&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.ingress, ingress) || other.ingress == ingress)&&(identical(other.info, info) || other.info == info)&&(identical(other.senderFingerprint, senderFingerprint) || other.senderFingerprint == senderFingerprint)&&const DeepCollectionEquality().equals(other._files, _files));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,ip,info,senderFingerprint,const DeepCollectionEquality().hash(_files));
+int get hashCode => Object.hash(runtimeType,sessionId,ip,ingress,info,senderFingerprint,const DeepCollectionEquality().hash(_files));
 
 @override
 String toString() {
-  return 'RsServerEvent.prepareUpload(sessionId: $sessionId, ip: $ip, info: $info, senderFingerprint: $senderFingerprint, files: $files)';
+  return 'RsServerEvent.prepareUpload(sessionId: $sessionId, ip: $ip, ingress: $ingress, info: $info, senderFingerprint: $senderFingerprint, files: $files)';
 }
 
 
@@ -343,11 +347,11 @@ abstract mixin class $RsServerEvent_PrepareUploadCopyWith<$Res> implements $RsSe
   factory $RsServerEvent_PrepareUploadCopyWith(RsServerEvent_PrepareUpload value, $Res Function(RsServerEvent_PrepareUpload) _then) = _$RsServerEvent_PrepareUploadCopyWithImpl;
 @useResult
 $Res call({
- String sessionId, String ip, RegisterDtoV2 info, String? senderFingerprint, Map<String, FileDto> files
+ String sessionId, String ip, RsServerIngress ingress, RegisterDtoV2 info, String? senderFingerprint, Map<String, FileDto> files
 });
 
 
-
+$RsServerIngressCopyWith<$Res> get ingress;
 
 }
 /// @nodoc
@@ -360,18 +364,28 @@ class _$RsServerEvent_PrepareUploadCopyWithImpl<$Res>
 
 /// Create a copy of RsServerEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? ip = null,Object? info = null,Object? senderFingerprint = freezed,Object? files = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? ip = null,Object? ingress = null,Object? info = null,Object? senderFingerprint = freezed,Object? files = null,}) {
   return _then(RsServerEvent_PrepareUpload(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
-as String,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
+as String,ingress: null == ingress ? _self.ingress : ingress // ignore: cast_nullable_to_non_nullable
+as RsServerIngress,info: null == info ? _self.info : info // ignore: cast_nullable_to_non_nullable
 as RegisterDtoV2,senderFingerprint: freezed == senderFingerprint ? _self.senderFingerprint : senderFingerprint // ignore: cast_nullable_to_non_nullable
 as String?,files: null == files ? _self._files : files // ignore: cast_nullable_to_non_nullable
 as Map<String, FileDto>,
   ));
 }
 
-
+/// Create a copy of RsServerEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RsServerIngressCopyWith<$Res> get ingress {
+  
+  return $RsServerIngressCopyWith<$Res>(_self.ingress, (value) {
+    return _then(_self.copyWith(ingress: value));
+  });
+}
 }
 
 /// @nodoc
@@ -582,10 +596,13 @@ as String,
 
 
 class RsServerEvent_CancelReceived extends RsServerEvent {
-  const RsServerEvent_CancelReceived({required this.ip, required this.sessionId}): super._();
+  const RsServerEvent_CancelReceived({required this.ip, required this.ingress, required this.sessionId}): super._();
   
 
  final  String ip;
+/// Trusted ingress classification (LAN or a nearby bound link/sender
+/// lease allowed to send the reverse cancel).
+ final  RsServerIngress ingress;
  final  String sessionId;
 
 /// Create a copy of RsServerEvent
@@ -598,16 +615,16 @@ $RsServerEvent_CancelReceivedCopyWith<RsServerEvent_CancelReceived> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_CancelReceived&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerEvent_CancelReceived&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.ingress, ingress) || other.ingress == ingress)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,ip,sessionId);
+int get hashCode => Object.hash(runtimeType,ip,ingress,sessionId);
 
 @override
 String toString() {
-  return 'RsServerEvent.cancelReceived(ip: $ip, sessionId: $sessionId)';
+  return 'RsServerEvent.cancelReceived(ip: $ip, ingress: $ingress, sessionId: $sessionId)';
 }
 
 
@@ -618,11 +635,11 @@ abstract mixin class $RsServerEvent_CancelReceivedCopyWith<$Res> implements $RsS
   factory $RsServerEvent_CancelReceivedCopyWith(RsServerEvent_CancelReceived value, $Res Function(RsServerEvent_CancelReceived) _then) = _$RsServerEvent_CancelReceivedCopyWithImpl;
 @useResult
 $Res call({
- String ip, String sessionId
+ String ip, RsServerIngress ingress, String sessionId
 });
 
 
-
+$RsServerIngressCopyWith<$Res> get ingress;
 
 }
 /// @nodoc
@@ -635,15 +652,25 @@ class _$RsServerEvent_CancelReceivedCopyWithImpl<$Res>
 
 /// Create a copy of RsServerEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? sessionId = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? ip = null,Object? ingress = null,Object? sessionId = null,}) {
   return _then(RsServerEvent_CancelReceived(
 ip: null == ip ? _self.ip : ip // ignore: cast_nullable_to_non_nullable
-as String,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
+as String,ingress: null == ingress ? _self.ingress : ingress // ignore: cast_nullable_to_non_nullable
+as RsServerIngress,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
 
-
+/// Create a copy of RsServerEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RsServerIngressCopyWith<$Res> get ingress {
+  
+  return $RsServerIngressCopyWith<$Res>(_self.ingress, (value) {
+    return _then(_self.copyWith(ingress: value));
+  });
+}
 }
 
 /// @nodoc
@@ -920,6 +947,270 @@ class _$RsServerEvent_ListenerFailedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? error = null,}) {
   return _then(RsServerEvent_ListenerFailed(
 error: null == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$RsServerIngress {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerIngress);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'RsServerIngress()';
+}
+
+
+}
+
+/// @nodoc
+class $RsServerIngressCopyWith<$Res>  {
+$RsServerIngressCopyWith(RsServerIngress _, $Res Function(RsServerIngress) __);
+}
+
+
+/// Adds pattern-matching-related methods to [RsServerIngress].
+extension RsServerIngressPatterns on RsServerIngress {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RsServerIngress_Lan value)?  lan,TResult Function( RsServerIngress_Nearby value)?  nearby,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case RsServerIngress_Lan() when lan != null:
+return lan(_that);case RsServerIngress_Nearby() when nearby != null:
+return nearby(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RsServerIngress_Lan value)  lan,required TResult Function( RsServerIngress_Nearby value)  nearby,}){
+final _that = this;
+switch (_that) {
+case RsServerIngress_Lan():
+return lan(_that);case RsServerIngress_Nearby():
+return nearby(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RsServerIngress_Lan value)?  lan,TResult? Function( RsServerIngress_Nearby value)?  nearby,}){
+final _that = this;
+switch (_that) {
+case RsServerIngress_Lan() when lan != null:
+return lan(_that);case RsServerIngress_Nearby() when nearby != null:
+return nearby(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  lan,TResult Function( String attemptId,  int pathEpoch,  String peerFingerprint,  String leaseId)?  nearby,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case RsServerIngress_Lan() when lan != null:
+return lan();case RsServerIngress_Nearby() when nearby != null:
+return nearby(_that.attemptId,_that.pathEpoch,_that.peerFingerprint,_that.leaseId);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  lan,required TResult Function( String attemptId,  int pathEpoch,  String peerFingerprint,  String leaseId)  nearby,}) {final _that = this;
+switch (_that) {
+case RsServerIngress_Lan():
+return lan();case RsServerIngress_Nearby():
+return nearby(_that.attemptId,_that.pathEpoch,_that.peerFingerprint,_that.leaseId);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  lan,TResult? Function( String attemptId,  int pathEpoch,  String peerFingerprint,  String leaseId)?  nearby,}) {final _that = this;
+switch (_that) {
+case RsServerIngress_Lan() when lan != null:
+return lan();case RsServerIngress_Nearby() when nearby != null:
+return nearby(_that.attemptId,_that.pathEpoch,_that.peerFingerprint,_that.leaseId);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class RsServerIngress_Lan extends RsServerIngress {
+  const RsServerIngress_Lan(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerIngress_Lan);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'RsServerIngress.lan()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class RsServerIngress_Nearby extends RsServerIngress {
+  const RsServerIngress_Nearby({required this.attemptId, required this.pathEpoch, required this.peerFingerprint, required this.leaseId}): super._();
+  
+
+ final  String attemptId;
+ final  int pathEpoch;
+ final  String peerFingerprint;
+ final  String leaseId;
+
+/// Create a copy of RsServerIngress
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RsServerIngress_NearbyCopyWith<RsServerIngress_Nearby> get copyWith => _$RsServerIngress_NearbyCopyWithImpl<RsServerIngress_Nearby>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RsServerIngress_Nearby&&(identical(other.attemptId, attemptId) || other.attemptId == attemptId)&&(identical(other.pathEpoch, pathEpoch) || other.pathEpoch == pathEpoch)&&(identical(other.peerFingerprint, peerFingerprint) || other.peerFingerprint == peerFingerprint)&&(identical(other.leaseId, leaseId) || other.leaseId == leaseId));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,attemptId,pathEpoch,peerFingerprint,leaseId);
+
+@override
+String toString() {
+  return 'RsServerIngress.nearby(attemptId: $attemptId, pathEpoch: $pathEpoch, peerFingerprint: $peerFingerprint, leaseId: $leaseId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RsServerIngress_NearbyCopyWith<$Res> implements $RsServerIngressCopyWith<$Res> {
+  factory $RsServerIngress_NearbyCopyWith(RsServerIngress_Nearby value, $Res Function(RsServerIngress_Nearby) _then) = _$RsServerIngress_NearbyCopyWithImpl;
+@useResult
+$Res call({
+ String attemptId, int pathEpoch, String peerFingerprint, String leaseId
+});
+
+
+
+
+}
+/// @nodoc
+class _$RsServerIngress_NearbyCopyWithImpl<$Res>
+    implements $RsServerIngress_NearbyCopyWith<$Res> {
+  _$RsServerIngress_NearbyCopyWithImpl(this._self, this._then);
+
+  final RsServerIngress_Nearby _self;
+  final $Res Function(RsServerIngress_Nearby) _then;
+
+/// Create a copy of RsServerIngress
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? attemptId = null,Object? pathEpoch = null,Object? peerFingerprint = null,Object? leaseId = null,}) {
+  return _then(RsServerIngress_Nearby(
+attemptId: null == attemptId ? _self.attemptId : attemptId // ignore: cast_nullable_to_non_nullable
+as String,pathEpoch: null == pathEpoch ? _self.pathEpoch : pathEpoch // ignore: cast_nullable_to_non_nullable
+as int,peerFingerprint: null == peerFingerprint ? _self.peerFingerprint : peerFingerprint // ignore: cast_nullable_to_non_nullable
+as String,leaseId: null == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

@@ -8,16 +8,53 @@ use localsend::http::server::internal::{InternalConfig, InternalEvent};
 pub use localsend::http::server::v2::SessionEndReasonV2;
 use localsend::http::server::v2::{PrepareUploadDecisionV2, ServerEventV2};
 use localsend::http::server::web::{
-    WebConfig, WebMode as CoreWebMode, WebDownloadConfig, WebDownloadEvent,
+    WebConfig, WebDownloadConfig, WebDownloadEvent, WebMode as CoreWebMode,
 };
 pub use localsend::http::server::web::{WebI18n, WebPages};
 use localsend::http::state::ClientInfo;
 use localsend::model::discovery::DeviceType;
 use localsend::model::discovery::ProtocolType;
 use localsend::model::transfer::{FileContent, FileDto};
+use localsend::nearby::admission::ServerIngress;
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::{Mutex, mpsc, oneshot};
+
+/// Trusted ingress classification of an HTTP request.
+///
+/// `Lan` preserves the original LocalSend LAN behavior. `Nearby` identifies a
+/// request admitted on a temporary nearby entrance: `attemptId` and
+/// `pathEpoch` match the bound link, `peerFingerprint` is the verified client
+/// certificate fingerprint and `leaseId` is this device's local decimal lease
+/// id (never sent over the network).
+pub enum RsServerIngress {
+    Lan,
+    Nearby {
+        attempt_id: String,
+        path_epoch: u32,
+        peer_fingerprint: String,
+        lease_id: String,
+    },
+}
+
+impl From<ServerIngress> for RsServerIngress {
+    fn from(ingress: ServerIngress) -> Self {
+        match ingress {
+            ServerIngress::Lan => Self::Lan,
+            ServerIngress::Nearby {
+                attempt_id,
+                path_epoch,
+                peer_fingerprint,
+                lease_id,
+            } => Self::Nearby {
+                attempt_id,
+                path_epoch,
+                peer_fingerprint,
+                lease_id: lease_id.to_string(),
+            },
+        }
+    }
+}
 
 /// Events emitted by the HTTP server that must be handled by the application.
 ///
@@ -40,6 +77,10 @@ pub enum RsServerEvent {
         /// The session ID the upload session will have when the request is accepted.
         session_id: String,
         ip: String,
+        /// Trusted ingress classification; nearby requests additionally carry
+        /// the bound attempt, path epoch, verified peer fingerprint and local
+        /// lease id.
+        ingress: RsServerIngress,
         info: RegisterDtoV2,
         /// The fingerprint identifying the sender. Use this instead of
         /// `info.fingerprint`, which is self-reported.
@@ -74,7 +115,13 @@ pub enum RsServerEvent {
     /// does not manage: the remote device cancels a transfer this application
     /// is currently *sending* to it. The application must verify that [ip]
     /// matches the target of the send session before cancelling it.
-    CancelReceived { ip: String, session_id: String },
+    CancelReceived {
+        ip: String,
+        /// Trusted ingress classification (LAN or a nearby bound link/sender
+        /// lease allowed to send the reverse cancel).
+        ingress: RsServerIngress,
+        session_id: String,
+    },
 
     /// A web client requests to download the shared files via `POST /api/localsend/v2/prepare-download`.
     ///
@@ -137,6 +184,7 @@ impl ServerInstance {
         if let Some(stop_tx) = self.stop_tx.lock().await.take() {
             let _ = stop_tx.send(());
             self.handle.wait_stopped().await;
+            crate::nearby_runtime::notify_server_stopped();
         }
     }
 }
@@ -270,6 +318,7 @@ pub async fn start_server(
             pin,
             verify_checksums,
             event_tx,
+            nearby: Some(crate::nearby_runtime::shared_server_state()),
         }),
         web_config,
         stop_rx,
@@ -372,6 +421,7 @@ impl RsHttpServer {
             ServerEventV2::PrepareUpload {
                 session_id,
                 ip,
+                ingress,
                 info,
                 sender_fingerprint,
                 files,
@@ -381,6 +431,7 @@ impl RsHttpServer {
                 sink.add(RsServerEvent::PrepareUpload {
                     session_id,
                     ip: ip.to_string(),
+                    ingress: RsServerIngress::from(ingress),
                     info,
                     sender_fingerprint,
                     files,
@@ -426,9 +477,14 @@ impl RsHttpServer {
                 sink.add(RsServerEvent::PrepareUploadAborted { session_id })
                     .is_ok()
             }
-            ServerEventV2::CancelReceived { ip, session_id } => sink
+            ServerEventV2::CancelReceived {
+                ip,
+                ingress,
+                session_id,
+            } => sink
                 .add(RsServerEvent::CancelReceived {
                     ip: ip.to_string(),
+                    ingress: RsServerIngress::from(ingress),
                     session_id,
                 })
                 .is_ok(),
@@ -806,4 +862,37 @@ pub struct _RegisterDtoV2 {
 pub enum _SessionEndReasonV2 {
     Finished,
     Cancelled,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nearby_ingress_maps_to_ffi_fields() {
+        assert!(matches!(
+            RsServerIngress::from(ServerIngress::Lan),
+            RsServerIngress::Lan
+        ));
+        let mapped = RsServerIngress::from(ServerIngress::Nearby {
+            attempt_id: "attempt".to_string(),
+            path_epoch: 3,
+            peer_fingerprint: "A".repeat(64),
+            lease_id: 42,
+        });
+        match mapped {
+            RsServerIngress::Nearby {
+                attempt_id,
+                path_epoch,
+                peer_fingerprint,
+                lease_id,
+            } => {
+                assert_eq!(attempt_id, "attempt");
+                assert_eq!(path_epoch, 3);
+                assert_eq!(peer_fingerprint, "A".repeat(64));
+                assert_eq!(lease_id, "42");
+            }
+            RsServerIngress::Lan => panic!("nearby ingress mapped to LAN"),
+        }
+    }
 }

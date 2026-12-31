@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/model/discovery_event.dart';
+import 'package:localsend_isolates/model/nearby/nearby_transfer.dart';
 import 'package:localsend_isolates/rust/api/server.dart' show WebParams;
 import 'package:localsend_isolates/src/isolate/child/discovery_isolate.dart';
 import 'package:localsend_isolates/src/isolate/child/server_isolate.dart';
 import 'package:localsend_isolates/src/isolate/child/upload_isolate.dart';
 import 'package:localsend_isolates/src/isolate/dto/send_to_isolate_data.dart';
+import 'package:localsend_isolates/src/isolate/nearby_runtime.dart';
 import 'package:localsend_isolates/src/isolate/parent/parent_isolate_provider.dart';
+import 'package:localsend_isolates/src/nearby/nearby_native_adapter.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:typed_isolates/id.dart';
 import 'package:typed_isolates/typed_isolates.dart';
@@ -285,11 +288,13 @@ class IsolateHttpUploadFilesAction extends ReduxActionWithResult<IsolateControll
   final String? remoteSessionId;
   final List<HttpUploadFile> files;
   final Device device;
+  final NearbyUploadTarget? nearbyTarget;
 
   IsolateHttpUploadFilesAction({
     required this.remoteSessionId,
     required this.files,
     required this.device,
+    this.nearbyTarget,
   });
 
   @override
@@ -304,6 +309,7 @@ class IsolateHttpUploadFilesAction extends ReduxActionWithResult<IsolateControll
         remoteSessionId: remoteSessionId,
         files: files,
         device: device,
+        nearbyTarget: nearbyTarget,
       ),
       taskId: taskId,
     );
@@ -377,18 +383,35 @@ class IsolateHttpServerStartAction extends ReduxActionWithResult<IsolateControll
     if (connection == null) {
       throw StateError('httpServer is not initialized');
     }
-
-    return (
-      state,
-      connection.sendWrappedTaskAndListenStream(
-        task: HttpServerStartTask(
-          pin: pin,
-          verifyChecksums: verifyChecksums,
-          web: web,
-          showToken: showToken,
-        ),
+    final securityContext = state.syncState.securityContext;
+    final taskId = IdProvider.instance.getNextId();
+    final wrappedTask = IsolateTask<HttpServerStartTask>(
+      id: taskId,
+      data: HttpServerStartTask(
+        pin: pin,
+        verifyChecksums: verifyChecksums,
+        web: web,
+        showToken: showToken,
       ),
     );
+    final stream = connection.convertResponseToStream(taskId: taskId);
+    // nearbyConfigure must complete before the Rust server starts.
+    unawaited(
+      Future<void>.microtask(() async {
+        try {
+          await notifier.ensureNearbyConfiguredBeforeServerStart(securityContext);
+        } catch (_) {
+          // Nearby remains unavailable; the LAN server must still start.
+        }
+        connection.sendToIsolate(
+          SendToIsolateData(
+            syncState: null,
+            data: wrappedTask,
+          ),
+        );
+      }),
+    );
+    return (state, stream);
   }
 }
 
@@ -407,6 +430,7 @@ class IsolateHttpServerStopAction extends AsyncReduxAction<IsolateController, Pa
           task: HttpServerStopTask(),
         )
         .drain<void>();
+    await notifier.onNearbyServerStopped();
 
     return state;
   }
@@ -592,11 +616,359 @@ class IsolateHttpServerFailFileDownloadAction extends ReduxAction<IsolateControl
   }
 }
 
+/// Starts the parent-side nearby runtime (if needed) and returns its event
+/// stream: [NearbySnapshotEvent] for coordinator snapshots plus one-shot events
+/// such as [NearbySessionTargetReadyEvent] and trust/cancellation requests.
+class IsolateNearbyListenAction extends ReduxActionWithResult<IsolateController, ParentIsolateState, Stream<NearbyRuntimeEvent>> {
+  @override
+  (ParentIsolateState, Stream<NearbyRuntimeEvent>) reduce() {
+    final runtime = notifier.nearbyRuntime;
+    unawaited(
+      runtime.start().catchError((Object _) {
+        // Runtime errors are also surfaced through the event stream.
+      }),
+    );
+    return (state, _nearbyRuntimeStream(runtime));
+  }
+}
+
+/// Opens a fresh nearby foreground scan window (default 15 s).
+class IsolateNearbyStartSearchAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final int? durationMs;
+
+  IsolateNearbyStartSearchAction({this.durationMs});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.startSearch(durationMs: durationMs);
+    return state;
+  }
+}
+
+class IsolateNearbyStopSearchAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.stopSearch();
+    return state;
+  }
+}
+
+/// Enables/disables receive visibility. Passing `true` with [durationMs]
+/// re-opens or extends the window (default 120 s).
+class IsolateNearbySetAdvertisingAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final bool enabled;
+  final int? durationMs;
+
+  IsolateNearbySetAdvertisingAction({required this.enabled, this.durationMs});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.setAdvertising(enabled: enabled, durationMs: durationMs);
+    return state;
+  }
+}
+
+class IsolateNearbyForegroundAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final bool foreground;
+
+  IsolateNearbyForegroundAction({required this.foreground});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.setForeground(foreground: foreground);
+    return state;
+  }
+}
+
+class IsolateNearbySelectCandidateAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String candidateId;
+
+  IsolateNearbySelectCandidateAction({required this.candidateId});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.selectCandidate(candidateId);
+    return state;
+  }
+}
+
+class IsolateNearbyCancelAttemptAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String? attemptId;
+
+  IsolateNearbyCancelAttemptAction({this.attemptId});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.cancelAttempt(attemptId);
+    return state;
+  }
+}
+
+/// Applies the user's certificate verification result (`accepted=true` for
+/// Confirm, `false` for Reject). When accepted with [remember], the coordinator
+/// also emits [NearbyRememberPeerEvent] for T1 to persist.
+class IsolateNearbyVerificationAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String attemptId;
+  final bool accepted;
+  final bool remember;
+
+  IsolateNearbyVerificationAction({
+    required this.attemptId,
+    required this.accepted,
+    this.remember = false,
+  });
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.verificationResult(
+      attemptId: attemptId,
+      accepted: accepted,
+      remember: remember,
+    );
+    return state;
+  }
+}
+
+class IsolateNearbyIncomingAttemptAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String attemptId;
+  final String rid;
+  final int remoteRoles;
+  final int remoteCapabilities;
+  final String? controlTransportId;
+
+  IsolateNearbyIncomingAttemptAction({
+    required this.attemptId,
+    required this.rid,
+    required this.remoteRoles,
+    required this.remoteCapabilities,
+    this.controlTransportId,
+  });
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applyIncomingAttempt(
+      attemptId: attemptId,
+      rid: rid,
+      remoteRoles: remoteRoles,
+      remoteCapabilities: remoteCapabilities,
+      controlTransportId: controlTransportId,
+    );
+    return state;
+  }
+}
+
+/// Lets the app forward a platform event explicitly (the runtime normally
+/// consumes events directly from the native adapter's EventChannel).
+class IsolateNearbyNativeEventAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final NearbyNativeEvent event;
+
+  IsolateNearbyNativeEventAction({required this.event});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.injectNativeEvent(event);
+    return state;
+  }
+}
+
+/// Lets tests or an alternate Rust event source inject a typed engine event.
+class IsolateNearbyRustEventAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final NearbyRustEvent event;
+
+  IsolateNearbyRustEventAction({required this.event});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.injectRustEvent(event);
+    return state;
+  }
+}
+
+/// Updates the trust snapshot used by the coordinator for automatic
+/// verification. T1 owns persistence and supplies remembered fingerprints here.
+class IsolateNearbyTrustUpdateAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final Set<String> rememberedFingerprints;
+  final Map<String, String> rememberedFingerprintByCandidate;
+
+  IsolateNearbyTrustUpdateAction({
+    required this.rememberedFingerprints,
+    this.rememberedFingerprintByCandidate = const <String, String>{},
+  });
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applyTrustUpdate(
+      rememberedFingerprints: rememberedFingerprints,
+      rememberedFingerprintByCandidate: rememberedFingerprintByCandidate,
+    );
+    return state;
+  }
+}
+
+class IsolateNearbyTrustRevokedAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String fingerprint;
+
+  IsolateNearbyTrustRevokedAction({required this.fingerprint});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applyTrustRevoked(fingerprint);
+    return state;
+  }
+}
+
+/// T1 calls this immediately before sending `prepare-upload`; it locks the
+/// chosen path in the coordinator.
+class IsolateNearbyPrepareStartedAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String? attemptId;
+
+  IsolateNearbyPrepareStartedAction({this.attemptId});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applyPrepareStarted(attemptId);
+    return state;
+  }
+}
+
+/// T1 calls this after a nearby transfer (or the receive session) is finished;
+/// releases the path lease and closes the control connection.
+class IsolateNearbySessionCompletedAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String? attemptId;
+
+  IsolateNearbySessionCompletedAction({this.attemptId});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applySessionCompleted(attemptId);
+    return state;
+  }
+}
+
+/// Feeds a LAN reachability result for a candidate (for example after T1's
+/// fixed-fingerprint HTTPS `/api/localsend/v2/info` probe).
+class IsolateNearbyLanReachabilityAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String candidateId;
+  final bool reachable;
+
+  IsolateNearbyLanReachabilityAction({required this.candidateId, required this.reachable});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applyLanReachability(candidateId: candidateId, reachable: reachable);
+    return state;
+  }
+}
+
+/// Evaluates coordinator deadlines immediately (normally host timer driven).
+class IsolateNearbyTickAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.applyTick();
+    return state;
+  }
+}
+
+/// Refreshes native capabilities/permissions and returns the resulting status.
+class IsolateNearbyRefreshCapabilitiesAction
+    extends AsyncReduxActionWithResult<IsolateController, ParentIsolateState, NearbyPlatformCapabilitiesEvent> {
+  final List<String>? requestPermissions;
+  final List<String>? requestCapabilities;
+
+  IsolateNearbyRefreshCapabilitiesAction({this.requestPermissions, this.requestCapabilities});
+
+  @override
+  Future<(ParentIsolateState, NearbyPlatformCapabilitiesEvent)> reduce() async {
+    final result = await notifier.nearbyRuntime.refreshPlatformCapabilities(
+      requestCapabilities: requestPermissions ?? requestCapabilities,
+    );
+    return (state, result);
+  }
+}
+
+/// F16: reports the real HTTP server health for nearby direct transfers.
+/// T1 dispatches this on server start success, stop, restart and certificate
+/// change. Only `healthy && tls && v2Enabled && port > 0` with a certificate
+/// hash matching the security context enables nearby direct paths.
+class IsolateNearbyServerHealthAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final bool healthy;
+  final bool tls;
+  final int? port;
+  final String? certificateHash;
+  final bool v2Enabled;
+
+  IsolateNearbyServerHealthAction({
+    required this.healthy,
+    required this.tls,
+    this.port,
+    this.certificateHash,
+    this.v2Enabled = true,
+  });
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.updateNearbyServerHealth(
+      healthy: healthy,
+      tls: tls,
+      port: port,
+      certificateHash: certificateHash,
+      v2Enabled: v2Enabled,
+    );
+    return state;
+  }
+}
+
+/// Sends a v2 cancel for a send session inside its original nearby lease
+/// (`nearbyDirectCancelSession`). T1 invokes this on
+/// [NearbyCancelTransferEvent] / reverse-cancel handling.
+class IsolateNearbyDirectViaCancelAction extends AsyncReduxAction<IsolateController, ParentIsolateState> {
+  final String leaseId;
+  final String sessionId;
+
+  IsolateNearbyDirectViaCancelAction({required this.leaseId, required this.sessionId});
+
+  @override
+  Future<ParentIsolateState> reduce() async {
+    await notifier.nearbyRuntime.cancelDirectSession(leaseId: leaseId, sessionId: sessionId);
+    return state;
+  }
+}
+
 extension _DiscoveryStreamExt on Stream<DiscoveryResult> {
   /// Unwraps the [DiscoveryEventResult]s of the listen stream.
   Stream<DiscoveryEvent> toEventStream() {
     return map((result) => (result as DiscoveryEventResult).event);
   }
+}
+
+/// Adds a current-snapshot replay to [runtime]'s broadcast stream so a
+/// subscriber that attaches after the runtime already started still receives
+/// the latest coordinator state.
+Stream<NearbyRuntimeEvent> _nearbyRuntimeStream(NearbyRuntime runtime) {
+  final controller = StreamController<NearbyRuntimeEvent>();
+  StreamSubscription<NearbyRuntimeEvent>? subscription;
+  var emittedInitial = false;
+  void emitInitial() {
+    if (emittedInitial || controller.isClosed) return;
+    emittedInitial = true;
+    controller.add(NearbySnapshotEvent(runtime.latestSnapshot));
+  }
+
+  subscription = runtime.events.listen(
+    (event) {
+      emitInitial();
+      if (!controller.isClosed) controller.add(event);
+    },
+    onError: controller.addError,
+    onDone: () {
+      if (!controller.isClosed) unawaited(controller.close());
+    },
+  );
+  controller.onCancel = () {
+    return subscription?.cancel();
+  };
+  scheduleMicrotask(emitInitial);
+  return controller.stream;
 }
 
 /// Adds the [SendToIsolateData] envelope on top of the generic

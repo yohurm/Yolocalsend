@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/device.dart';
 import 'package:localsend_isolates/rust/api/cancel.dart';
 import 'package:localsend_isolates/rust/api/http.dart';
+import 'package:localsend_isolates/rust/api/nearby.dart' as rust_nearby;
 import 'package:localsend_isolates/src/isolate/child/http_provider.dart';
 import 'package:localsend_isolates/src/isolate/child/main.dart';
 import 'package:localsend_isolates/src/isolate/dto/send_to_isolate_data.dart';
 import 'package:localsend_isolates/src/task/upload/http_upload.dart';
+import 'package:localsend_isolates/src/task/upload/nearby_upload_router.dart';
 import 'package:localsend_isolates/util/android_channel.dart';
 import 'package:localsend_isolates/util/rust.dart';
 import 'package:pool/pool.dart';
@@ -31,12 +35,16 @@ class HttpUploadFile {
   final List<int>? fileBytes;
   final int fileSize;
 
+  /// Optional per-file direct route override; falls back to the task target.
+  final NearbyUploadTarget? nearbyTarget;
+
   HttpUploadFile({
     required this.remoteFileToken,
     required this.fileId,
     required this.filePath,
     required this.fileBytes,
     required this.fileSize,
+    this.nearbyTarget,
   });
 }
 
@@ -50,10 +58,15 @@ class HttpUploadFilesTask implements BaseHttpUploadTask {
   final List<HttpUploadFile> files;
   final Device device;
 
+  /// When present, files are uploaded through the Rust direct client using
+  /// this committed route lease instead of the pinned LAN HTTP client.
+  final NearbyUploadTarget? nearbyTarget;
+
   HttpUploadFilesTask({
     required this.remoteSessionId,
     required this.files,
     required this.device,
+    this.nearbyTarget,
   });
 }
 
@@ -61,6 +74,14 @@ class HttpUploadCancelTask implements BaseHttpUploadTask {
   final int taskId;
 
   HttpUploadCancelTask({required this.taskId});
+}
+
+/// Forwards one Rust nearby direct-upload engine event from the main runtime
+/// to the upload isolate, where it is routed by its call/task id.
+class HttpUploadNearbyEngineEventTask implements BaseHttpUploadTask {
+  final NearbyUploadEngineEvent event;
+
+  HttpUploadNearbyEngineEventTask({required this.event});
 }
 
 /// A message sent from the upload isolate to the main isolate
@@ -105,6 +126,11 @@ class HttpUploadFileFailedEvent extends HttpUploadEvent {
 /// Task ID -> CancelToken
 final _cancelTokenProvider = Provider((ref) => <int, RsCancellationToken>{});
 
+final _nearbyUploadRouterProvider = Provider((ref) => NearbyUploadEventRouter());
+
+/// Outer upload task id -> active Rust direct-upload call ids.
+final _nearbyCallIdsProvider = Provider((ref) => <int, Set<int>>{});
+
 Future<void> setupHttpUploadIsolate(
   Stream<SendToIsolateData<IsolateTask<BaseHttpUploadTask>>> receiveFromMain,
   void Function(IsolateTaskStreamResult<HttpUploadEvent>) sendToMain,
@@ -132,16 +158,26 @@ Future<void> setupHttpUploadIsolate(
           final cancelToken = ref.read(_cancelTokenProvider)[task.taskId];
           cancelToken?.cancel();
           ref.read(_cancelTokenProvider).remove(task.taskId);
+          final callIds = ref.read(_nearbyCallIdsProvider).remove(task.taskId);
+          if (callIds != null && callIds.isNotEmpty) {
+            final cancelled = ref.read(_nearbyUploadRouterProvider).cancelCalls(callIds);
+            for (final callId in cancelled) {
+              unawaited(
+                rust_nearby.nearbyDirectCancel(taskId: callId).catchError((Object _) {}),
+              );
+            }
+          }
+          return;
+        case HttpUploadNearbyEngineEventTask task:
+          ref.read(_nearbyUploadRouterProvider).dispatch(task.event);
           return;
       }
 
-      // One client for the whole task: pinned to the receiver, so no file
-      // content can be streamed to a different peer, and shared by all files
-      // of the task so the connection is reused.
-      final client = ref.read(httpProvider).pinnedTo(uploadTask.device.fingerprint);
-
       final cancelToken = createCancellationToken();
       ref.read(_cancelTokenProvider).putIfAbsent(task.id, () => cancelToken);
+      // Created lazily only for LAN files. A nearby-only task must never touch
+      // the LAN HTTP client collection or pin to a LAN target.
+      RsHttpClient? lanClient;
       try {
         await Pool(_concurrency).forEach<HttpUploadFile, void>(uploadTask.files, (file) async {
           if (!ref.read(_cancelTokenProvider).containsKey(task.id)) {
@@ -160,6 +196,82 @@ Future<void> setupHttpUploadIsolate(
             final filePath = file.filePath;
             final isContentUri = filePath?.startsWith('content://') ?? false;
 
+            final nearbyTarget = file.nearbyTarget ?? uploadTask.nearbyTarget;
+            if (nearbyTarget != null) {
+              final remoteSessionId = uploadTask.remoteSessionId;
+              for (var attempt = 1; attempt <= _maxUploadAttempts; attempt++) {
+                if (!ref.read(_cancelTokenProvider).containsKey(task.id)) {
+                  return;
+                }
+                final fileDescriptor = isContentUri ? await getFileDescriptorAndroid(uri: filePath!) : null;
+                final router = ref.read(_nearbyUploadRouterProvider);
+                final callId = router.nextCallId();
+                final call = router.register(callId);
+                ref.read(_nearbyCallIdsProvider).putIfAbsent(task.id, () => <int>{}).add(callId);
+                final progressSubscription = call.events.listen((event) {
+                  if (event is NearbyUploadProgressEvent) {
+                    sendToMain(
+                      IsolateTaskStreamResult.event(
+                        id: task.id,
+                        data: HttpUploadFileProgressEvent(
+                          fileId: file.fileId,
+                          progress: event.fraction.clamp(0.0, 1.0).toDouble(),
+                        ),
+                      ),
+                    );
+                  }
+                });
+                try {
+                  final data = filePath == null && file.fileBytes != null ? Uint8List.fromList(file.fileBytes!) : null;
+                  final uploadFuture = rust_nearby.nearbyDirectUpload(
+                    taskId: callId,
+                    leaseId: nearbyTarget.leaseId,
+                    sessionId: remoteSessionId ?? '',
+                    fileId: file.fileId,
+                    token: file.remoteFileToken,
+                    path: !isContentUri ? filePath : null,
+                    fileDescriptor: fileDescriptor,
+                    data: data,
+                    contentLength: BigInt.from(file.fileSize),
+                    cancelToken: cancelToken,
+                  );
+                  unawaited(
+                    uploadFuture.catchError((Object error, StackTrace stackTrace) {
+                      router.cancelCall(callId, error: error.toString());
+                    }),
+                  );
+                  final terminal = await call.terminal;
+                  if (terminal is NearbyUploadFinishedEvent) {
+                    break;
+                  }
+                  if (terminal is NearbyUploadFailedEvent) {
+                    final error = terminal.error;
+                    final retryableChecksum = error == 'status_422' || error.contains('status_422');
+                    if (retryableChecksum && attempt < _maxUploadAttempts) {
+                      continue;
+                    }
+                    throw StateError(error);
+                  }
+                  throw StateError('unexpected nearby upload event');
+                } finally {
+                  await progressSubscription.cancel();
+                  ref.read(_nearbyCallIdsProvider)[task.id]?.remove(callId);
+                  router.remove(callId);
+                }
+              }
+              sendToMain(
+                IsolateTaskStreamResult.event(
+                  id: task.id,
+                  data: HttpUploadFileFinishedEvent(fileId: file.fileId),
+                ),
+              );
+              return;
+            }
+
+            // One LAN client per task: pinned to the receiver, so no file
+            // content can be streamed to a different peer, and shared by all
+            // LAN files of the task so the connection is reused.
+            final client = lanClient ??= ref.read(httpProvider).pinnedTo(uploadTask.device.fingerprint);
             for (var attempt = 1; ; attempt++) {
               // The file descriptor is consumed by the upload, so a fresh one
               // is needed for every attempt.
@@ -227,6 +339,7 @@ Future<void> setupHttpUploadIsolate(
         );
       } finally {
         ref.read(_cancelTokenProvider).remove(task.id);
+        ref.read(_nearbyCallIdsProvider).remove(task.id);
       }
     },
   );

@@ -193,6 +193,10 @@ class HttpServerPrepareUploadEvent extends HttpServerEvent {
   /// The session ID the upload session will have when the request is accepted.
   final String sessionId;
   final String ip;
+
+  /// Trusted ingress classification. Nearby requests carry the bound attempt,
+  /// path epoch, verified peer fingerprint and local lease id.
+  final RsServerIngress ingress;
   final RegisterDtoV2 info;
 
   /// The fingerprint identifying the sender. Use this instead of
@@ -215,6 +219,7 @@ class HttpServerPrepareUploadEvent extends HttpServerEvent {
     required this.info,
     required this.senderFingerprint,
     required this.files,
+    this.ingress = const RsServerIngress.lan(),
   });
 }
 
@@ -299,10 +304,42 @@ class HttpServerCancelReceivedEvent extends HttpServerEvent {
   final String ip;
   final String sessionId;
 
+  /// Trusted ingress classification of the reverse cancel request.
+  final RsServerIngress ingress;
+
   HttpServerCancelReceivedEvent({
     required this.ip,
     required this.sessionId,
+    this.ingress = const RsServerIngress.lan(),
   });
+}
+
+/// Maps a Rust prepare-upload event to its public event, preserving the
+/// trusted ingress classification.
+HttpServerPrepareUploadEvent mapHttpServerPrepareUploadEvent(RsServerEvent event) {
+  if (event is! RsServerEvent_PrepareUpload) {
+    throw ArgumentError.value(event, 'event', 'expected RsServerEvent_PrepareUpload');
+  }
+  return HttpServerPrepareUploadEvent(
+    sessionId: event.sessionId,
+    ip: event.ip,
+    info: event.info,
+    senderFingerprint: event.senderFingerprint,
+    files: event.files,
+    ingress: event.ingress,
+  );
+}
+
+/// Maps a Rust reverse-cancel event to its public event, preserving ingress.
+HttpServerCancelReceivedEvent mapHttpServerCancelReceivedEvent(RsServerEvent event) {
+  if (event is! RsServerEvent_CancelReceived) {
+    throw ArgumentError.value(event, 'event', 'expected RsServerEvent_CancelReceived');
+  }
+  return HttpServerCancelReceivedEvent(
+    ip: event.ip,
+    sessionId: event.sessionId,
+    ingress: event.ingress,
+  );
 }
 
 /// A web client requests to download the shared files.
@@ -462,19 +499,11 @@ Future<void> setupHttpServerIsolate(
               switch (event) {
                 case RsServerEvent_Register(:final ip, :final info):
                   emit(HttpServerRegisterEvent(ip: ip, info: info));
-                case RsServerEvent_PrepareUpload(:final sessionId, :final ip, :final info, :final senderFingerprint, :final files):
+                case RsServerEvent_PrepareUpload():
                   // The Rust server is the authority on the single-session
                   // invariant: a new request means the old session is over.
                   holder.session = null;
-                  emit(
-                    HttpServerPrepareUploadEvent(
-                      sessionId: sessionId,
-                      ip: ip,
-                      info: info,
-                      senderFingerprint: senderFingerprint,
-                      files: files,
-                    ),
-                  );
+                  emit(mapHttpServerPrepareUploadEvent(event));
                 case RsServerEvent_FileUpload(:final sessionId, :final fileId, :final file):
                   final session = holder.session;
                   if (session == null || session.config.sessionId != sessionId || !session.config.fileNameMap.containsKey(fileId)) {
@@ -525,13 +554,8 @@ Future<void> setupHttpServerIsolate(
                       sessionId: sessionId,
                     ),
                   );
-                case RsServerEvent_CancelReceived(:final ip, :final sessionId):
-                  emit(
-                    HttpServerCancelReceivedEvent(
-                      ip: ip,
-                      sessionId: sessionId,
-                    ),
-                  );
+                case RsServerEvent_CancelReceived():
+                  emit(mapHttpServerCancelReceivedEvent(event));
                 case RsServerEvent_WebPrepareDownload(:final ip, :final sessionId, :final userAgent):
                   emit(
                     HttpServerWebPrepareDownloadEvent(
